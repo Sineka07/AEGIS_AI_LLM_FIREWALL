@@ -1,0 +1,362 @@
+package com.zenotech.securitygateway.filter;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
+import com.zenotech.securitygateway.dto.AiRequest;
+import com.zenotech.securitygateway.dto.CacheKeyInput;
+import com.zenotech.securitygateway.dto.InjectionDetectionResult;
+import com.zenotech.securitygateway.dto.LlmRequest;
+import com.zenotech.securitygateway.dto.LlmResponse;
+import com.zenotech.securitygateway.dto.SecretDetectionResult;
+import com.zenotech.securitygateway.exception.AuditPersistenceException;
+import com.zenotech.securitygateway.exception.LlmExceptionHandler;
+import com.zenotech.securitygateway.exception.LlmProviderException;
+import com.zenotech.securitygateway.security.JwtIdentityExtractor;
+import com.zenotech.securitygateway.service.AiResponseCacheService;
+import com.zenotech.securitygateway.service.AuditService;
+import com.zenotech.securitygateway.service.LlmService;
+import com.zenotech.securitygateway.service.PromptInjectionService;
+import com.zenotech.securitygateway.service.SecretScannerService;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.core.Ordered;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.core.io.buffer.DataBufferUtils;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.http.server.reactive.ServerHttpResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+/**
+ * Reactive Spring Cloud Gateway {@link GlobalFilter} orchestrating the AI request pipeline:
+ * secret redaction, prompt injection detection, Redis response caching, external LLM execution,
+ * safe audit logging, and normalized JSON response delivery.
+ */
+@Component
+public class AiGatewayFilter implements GlobalFilter, Ordered {
+
+    private static final Logger log = LoggerFactory.getLogger(AiGatewayFilter.class);
+    private static final String AI_CHAT_PATH = "/api/v1/ai/chat";
+    private static final String CACHE_STATUS_HEADER = "X-Cache";
+    private static final int FILTER_ORDER = -10;
+
+    private final SecretScannerService secretScannerService;
+    private final PromptInjectionService promptInjectionService;
+    private final AiResponseCacheService responseCacheService;
+    private final LlmService llmService;
+    private final AuditService auditService;
+    private final JwtIdentityExtractor identityExtractor;
+    private final GatewayErrorResponseWriter errorResponseWriter;
+    private final LlmExceptionHandler llmExceptionHandler;
+    private final ObjectMapper objectMapper;
+    private final ObjectReader aiRequestReader;
+    private final Validator validator;
+    private final String defaultModelConfig;
+    private final String systemPromptVersion;
+
+    public AiGatewayFilter(
+            SecretScannerService secretScannerService,
+            PromptInjectionService promptInjectionService,
+            AiResponseCacheService responseCacheService,
+            LlmService llmService,
+            AuditService auditService,
+            JwtIdentityExtractor identityExtractor,
+            GatewayErrorResponseWriter errorResponseWriter,
+            LlmExceptionHandler llmExceptionHandler,
+            ObjectMapper objectMapper,
+            Validator validator,
+            @Value("${gateway.ai.default-model-config:temperature=0.2}") String defaultModelConfig,
+            @Value("${gateway.ai.system-prompt-version:v1}") String systemPromptVersion
+    ) {
+        this.secretScannerService = secretScannerService;
+        this.promptInjectionService = promptInjectionService;
+        this.responseCacheService = responseCacheService;
+        this.llmService = llmService;
+        this.auditService = auditService;
+        this.identityExtractor = identityExtractor;
+        this.errorResponseWriter = errorResponseWriter;
+        this.llmExceptionHandler = llmExceptionHandler;
+        this.objectMapper = objectMapper;
+        this.aiRequestReader = objectMapper.readerFor(AiRequest.class)
+                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+        this.validator = validator;
+        this.defaultModelConfig = defaultModelConfig;
+        this.systemPromptVersion = systemPromptVersion;
+    }
+
+    @Override
+    public int getOrder() {
+        return FILTER_ORDER;
+    }
+
+    @Override
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        ServerHttpRequest request = exchange.getRequest();
+        if (!HttpMethod.POST.equals(request.getMethod())
+                || !AI_CHAT_PATH.equals(request.getPath().value())) {
+            return chain.filter(exchange);
+        }
+
+        String requestId = identityExtractor.resolveRequestId(request);
+        return identityExtractor.extractFromExchange(exchange)
+                .flatMap(identity -> DataBufferUtils.join(request.getBody())
+                        .switchIfEmpty(Mono.error(new InvalidAiRequestException("Request body is required.")))
+                        .flatMap(dataBuffer -> {
+                            byte[] rawBytes = readAndRelease(dataBuffer);
+                            if (rawBytes.length == 0) {
+                                return Mono.error(new InvalidAiRequestException("Request body must not be empty."));
+                            }
+                            return parseAndValidate(rawBytes)
+                                    .flatMap(aiRequest -> processApprovedPipeline(exchange, identity, requestId, aiRequest));
+                        })
+                        .onErrorResume(
+                                InvalidAiRequestException.class,
+                                ex -> auditService.recordRequestRejected(requestId, identity.employeeId(), identity.tenantId())
+                                        .then(writeBadRequest(exchange, ex.getMessage()))
+                        )
+                        .onErrorResume(
+                                LlmProviderException.class,
+                                ex -> auditService.recordUpstreamFailure(requestId, identity.employeeId(), identity.tenantId())
+                                        .then(writeLlmError(exchange, ex))
+                        ))
+                .onErrorResume(
+                        AuditPersistenceException.class,
+                        ex -> writeAuditUnavailable(exchange)
+                );
+    }
+
+    private byte[] readAndRelease(DataBuffer dataBuffer) {
+        try {
+            byte[] bytes = new byte[dataBuffer.readableByteCount()];
+            dataBuffer.read(bytes);
+            return bytes;
+        } finally {
+            DataBufferUtils.release(dataBuffer);
+        }
+    }
+
+    private Mono<AiRequest> parseAndValidate(byte[] rawBytes) {
+        AiRequest aiRequest;
+        try {
+            aiRequest = aiRequestReader.readValue(rawBytes);
+        } catch (IOException ex) {
+            return Mono.error(new InvalidAiRequestException("Invalid JSON request body."));
+        }
+
+        if (aiRequest == null) {
+            return Mono.error(new InvalidAiRequestException("Request body must be a JSON object."));
+        }
+
+        Set<ConstraintViolation<AiRequest>> violations = validator.validate(aiRequest);
+        if (!violations.isEmpty()) {
+            String message = violations.iterator().next().getMessage();
+            return Mono.error(new InvalidAiRequestException(message));
+        }
+
+        return Mono.just(aiRequest);
+    }
+
+    private Mono<Void> processApprovedPipeline(
+            ServerWebExchange exchange,
+            JwtIdentityExtractor.AuthenticatedIdentity identity,
+            String requestId,
+            AiRequest aiRequest
+    ) {
+        // Flow order:
+        // 1. JWT Authentication (SecurityWebFilterChain)
+        // 2. Redis Rate Limiting (RateLimitFilter, order -20)
+        // 3. Secret Detection
+        // 4. Prompt Injection Detection
+        // 5. Sanitized Prompt Processing
+        // 6. Redis Cache Lookup
+        // 7. External LLM Request on Cache Miss
+        // 8. Response Processing & Cache Write
+        // 9. Safe Audit Logging & Token Usage Persistence
+        // 10. Return AI Response
+        return auditService.recordRequestReceived(requestId, identity.employeeId(), identity.tenantId())
+                .then(secretScannerService.scanPromptReactive(aiRequest.prompt()))
+                .flatMap(scanResult -> {
+                    if (scanResult.hasDetections()) {
+                        log.debug(
+                                "Sanitized AI prompt: requestId={}, redactedCount={}, categories={}",
+                                requestId,
+                                scanResult.detectionCount(),
+                                scanResult.detectedTypes()
+                        );
+                    }
+                    return auditService.recordSecretDetected(requestId, identity.employeeId(), identity.tenantId(), scanResult)
+                            .then(promptInjectionService.inspectPromptReactive(scanResult.sanitizedPrompt(), requestId))
+                            .flatMap(injectionResult -> {
+                                if (injectionResult.blocked()) {
+                                    return auditService.recordPromptInjectionBlocked(
+                                                    requestId,
+                                                    identity.employeeId(),
+                                                    identity.tenantId(),
+                                                    injectionResult
+                                            )
+                                            .then(writeForbidden(exchange, injectionResult));
+                                }
+                                return lookupCacheOrCallLlm(exchange, identity, requestId, scanResult);
+                            });
+                });
+    }
+
+    private Mono<Void> lookupCacheOrCallLlm(
+            ServerWebExchange exchange,
+            JwtIdentityExtractor.AuthenticatedIdentity identity,
+            String requestId,
+            SecretDetectionResult scanResult
+    ) {
+        return Mono.fromCallable(() -> {
+                    String provider = llmService.activeProviderName();
+                    String model = llmService.activeModelName();
+                    Map<String, String> modelConfig = Map.of(
+                            "temperature", String.valueOf(llmService.configuredTemperature()),
+                            "config", defaultModelConfig
+                    );
+                    return new CacheKeyInput(
+                            identity.tenantId(),
+                            identity.employeeId(),
+                            provider,
+                            model,
+                            modelConfig,
+                            systemPromptVersion,
+                            scanResult.sanitizedPrompt()
+                    );
+                })
+                .flatMap(cacheInput -> responseCacheService.getCachedResponse(cacheInput)
+                        .map(Optional::of)
+                        .defaultIfEmpty(Optional.empty())
+                        .flatMap(cachedJson -> {
+                            if (cachedJson.isPresent()) {
+                                return handleCacheHit(exchange, identity, requestId, cachedJson.get());
+                            }
+                            return callLlmAndCache(exchange, identity, requestId, scanResult, cacheInput);
+                        }));
+    }
+
+    private Mono<Void> handleCacheHit(
+            ServerWebExchange exchange,
+            JwtIdentityExtractor.AuthenticatedIdentity identity,
+            String requestId,
+            String cachedJson
+    ) {
+        String responsePayload = normalizeCachedPayload(cachedJson, requestId);
+        return auditService.recordRequestSanitized(requestId, identity.employeeId(), identity.tenantId())
+                .then(writeJsonResponse(exchange, responsePayload, "HIT"));
+    }
+
+    private Mono<Void> callLlmAndCache(
+            ServerWebExchange exchange,
+            JwtIdentityExtractor.AuthenticatedIdentity identity,
+            String requestId,
+            SecretDetectionResult scanResult,
+            CacheKeyInput cacheInput
+    ) {
+        LlmRequest llmRequest = new LlmRequest(
+                scanResult.sanitizedPrompt(),
+                cacheInput.model(),
+                requestId,
+                identity.employeeId(),
+                identity.tenantId(),
+                llmService.configuredTemperature()
+        );
+
+        return llmService.generateResponse(llmRequest)
+                .flatMap(llmResponse -> {
+                    String serializedResponse = serializeLlmResponse(llmResponse);
+                    return auditService.recordRequestSanitized(requestId, identity.employeeId(), identity.tenantId())
+                            .then(auditService.recordTokenUsage(llmResponse.tokenUsage()))
+                            .then(responseCacheService.cacheResponse(cacheInput, serializedResponse, false, false))
+                            .then(writeJsonResponse(exchange, serializedResponse, "MISS"));
+                });
+    }
+
+    private String normalizeCachedPayload(String cachedJson, String requestId) {
+        try {
+            LlmResponse parsed = objectMapper.readValue(cachedJson, LlmResponse.class);
+            if (parsed != null && parsed.content() != null) {
+                return serializeLlmResponse(parsed.asCachedHit(requestId));
+            }
+        } catch (JsonProcessingException ignored) {
+            // Preserve pre-serialized JSON payloads if stored directly by legacy cache callers
+        }
+        return cachedJson;
+    }
+
+    private String serializeLlmResponse(LlmResponse llmResponse) {
+        try {
+            return objectMapper.writeValueAsString(llmResponse);
+        } catch (JsonProcessingException ex) {
+            throw new IllegalStateException("Failed to serialize LlmResponse.", ex);
+        }
+    }
+
+    private Mono<Void> writeJsonResponse(ServerWebExchange exchange, String jsonPayload, String cacheStatus) {
+        ServerHttpResponse response = exchange.getResponse();
+        response.setStatusCode(HttpStatus.OK);
+        response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+        response.getHeaders().set(CACHE_STATUS_HEADER, cacheStatus);
+        byte[] bytes = jsonPayload.getBytes(StandardCharsets.UTF_8);
+        DataBuffer buffer = response.bufferFactory().wrap(bytes);
+        return response.writeWith(Mono.just(buffer));
+    }
+
+    private Mono<Void> writeBadRequest(ServerWebExchange exchange, String message) {
+        Map<String, Object> errorBody = new LinkedHashMap<>();
+        errorBody.put("status", HttpStatus.BAD_REQUEST.value());
+        errorBody.put("error", HttpStatus.BAD_REQUEST.getReasonPhrase());
+        errorBody.put("message", message);
+        errorBody.put("path", AI_CHAT_PATH);
+        return errorResponseWriter.writeJsonError(exchange, HttpStatus.BAD_REQUEST, errorBody);
+    }
+
+    private Mono<Void> writeForbidden(ServerWebExchange exchange, InjectionDetectionResult result) {
+        Map<String, Object> errorBody = new LinkedHashMap<>();
+        errorBody.put("status", HttpStatus.FORBIDDEN.value());
+        errorBody.put("error", HttpStatus.FORBIDDEN.getReasonPhrase());
+        errorBody.put("message", "Request blocked due to suspected prompt injection.");
+        errorBody.put("requestId", result.requestId());
+        errorBody.put("category", result.primaryCategory().name());
+        errorBody.put("categories", result.detectedTypes());
+        errorBody.put("path", AI_CHAT_PATH);
+        return errorResponseWriter.writeJsonError(exchange, HttpStatus.FORBIDDEN, errorBody);
+    }
+
+    private Mono<Void> writeLlmError(ServerWebExchange exchange, LlmProviderException ex) {
+        Map<String, Object> errorBody = llmExceptionHandler.buildErrorBody(ex, AI_CHAT_PATH);
+        return errorResponseWriter.writeJsonError(exchange, ex.httpStatus(), errorBody);
+    }
+
+    private Mono<Void> writeAuditUnavailable(ServerWebExchange exchange) {
+        Map<String, Object> errorBody = new LinkedHashMap<>();
+        errorBody.put("status", HttpStatus.SERVICE_UNAVAILABLE.value());
+        errorBody.put("error", HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase());
+        errorBody.put("message", "Audit persistence service unavailable. Request rejected fail-closed.");
+        errorBody.put("path", AI_CHAT_PATH);
+        return errorResponseWriter.writeJsonError(exchange, HttpStatus.SERVICE_UNAVAILABLE, errorBody);
+    }
+
+    private static final class InvalidAiRequestException extends RuntimeException {
+        InvalidAiRequestException(String message) {
+            super(message);
+        }
+    }
+}

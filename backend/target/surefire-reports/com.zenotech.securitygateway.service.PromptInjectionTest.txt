@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.zenotech.securitygateway.service.PromptInjectionTest
+-------------------------------------------------------------------------------
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in com.zenotech.securitygateway.service.PromptInjectionTest

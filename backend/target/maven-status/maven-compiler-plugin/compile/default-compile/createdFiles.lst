@@ -1,0 +1,8 @@
+com\zenotech\securitygateway\filter\package-info.class
+com\zenotech\securitygateway\config\package-info.class
+com\zenotech\securitygateway\controller\package-info.class
+com\zenotech\securitygateway\security\package-info.class
+com\zenotech\securitygateway\service\package-info.class
+com\zenotech\securitygateway\exception\package-info.class
+com\zenotech\securitygateway\SecurityGatewayApplication.class
+com\zenotech\securitygateway\dto\package-info.class
