@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.043" tests="9" errors="9" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="5.392" tests="8" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="25"/>
     <property name="sun.cpu.isalist" value="amd64"/>
@@ -10,12 +10,14 @@
     <property name="user.variant" value=""/>
     <property name="java.vendor.url" value="https://java.oracle.com/"/>
     <property name="user.timezone" value="Asia/Calcutta"/>
+    <property name="org.jboss.logging.provider" value="slf4j"/>
     <property name="os.name" value="Windows 11"/>
     <property name="java.vm.specification.version" value="25"/>
+    <property name="APPLICATION_NAME" value="ai-security-gateway"/>
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="IN"/>
     <property name="sun.boot.library.path" value="C:\Program Files\jdk-25.0.1\bin"/>
-    <property name="sun.java.command" value="C:\Users\sneha\AppData\Local\Temp\surefire12409819598068944021\surefirebooter-20261130141121461_3.jar C:\Users\sneha\AppData\Local\Temp\surefire12409819598068944021 2026-11-30T14-11-21_105-jvmRun1 surefire-20261130141121461_1tmp surefire_0-20261130141121461_2tmp"/>
+    <property name="sun.java.command" value="C:\Users\sneha\AppData\Local\Temp\surefire18433116763701035411\surefirebooter-20261130141534701_3.jar C:\Users\sneha\AppData\Local\Temp\surefire18433116763701035411 2026-11-30T14-15-34_587-jvmRun1 surefire-20261130141534701_1tmp surefire_0-20261130141534701_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="C:\Aegis_ai_llm_firewall\backend\target\test-classes;C:\Aegis_ai_llm_firewall\backend\target\classes;C:\Users\sneha\.m2\repository\org\springframework\cloud\spring-cloud-starter-gateway-server-webflux\4.3.3\spring-cloud-starter-gateway-server-webflux-4.3.3.jar;C:\Users\sneha\.m2\repository\org\springframework\cloud\spring-cloud-starter\4.3.1\spring-cloud-starter-4.3.1.jar;C:\Users\sneha\.m2\repository\org\springframework\cloud\spring-cloud-context\4.3.1\spring-cloud-context-4.3.1.jar;C:\Users\sneha\.m2\repository\org\springframework\cloud\spring-cloud-commons\4.3.1\spring-cloud-commons-4.3.1.jar;C:\Users\sneha\.m2\repository\org\bouncycastle\bcprov-jdk18on\1.80\bcprov-jdk18on-1.80.jar;C:\Users\sneha\.m2\repository\org\springframework\cloud\spring-cloud-gateway-server-webflux\4.3.3\spring-cloud-gateway-server-webflux-4.3.3.jar;C:\Users\sneha\.m2\repository\org\springframework\cloud\spring-cloud-gateway-server\4.3.3\spring-cloud-gateway-server-4.3.3.jar;C:\Users\sneha\.m2\repository\io\projectreactor\addons\reactor-extra\3.5.2\reactor-extra-3.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-properties-migrator\3.5.4\spring-boot-properties-migrator-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot\3.5.4\spring-boot-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-configuration-metadata\3.5.4\spring-boot-configuration-metadata-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-webflux\3.5.4\spring-boot-starter-webflux-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter\3.5.4\spring-boot-starter-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-autoconfigure\3.5.4\spring-boot-autoconfigure-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-logging\3.5.4\spring-boot-starter-logging-3.5.4.jar;C:\Users\sneha\.m2\repository\ch\qos\logback\logback-classic\1.5.18\logback-classic-1.5.18.jar;C:\Users\sneha\.m2\repository\ch\qos\logback\logback-core\1.5.18\logback-core-1.5.18.jar;C:\Users\sneha\.m2\repository\org\apache\logging\log4j\log4j-to-slf4j\2.24.3\log4j-to-slf4j-2.24.3.jar;C:\Users\sneha\.m2\repository\org\apache\logging\log4j\log4j-api\2.24.3\log4j-api-2.24.3.jar;C:\Users\sneha\.m2\repository\org\slf4j\jul-to-slf4j\2.0.17\jul-to-slf4j-2.0.17.jar;C:\Users\sneha\.m2\repository\jakarta\annotation\jakarta.annotation-api\2.1.1\jakarta.annotation-api-2.1.1.jar;C:\Users\sneha\.m2\repository\org\yaml\snakeyaml\2.4\snakeyaml-2.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-json\3.5.4\spring-boot-starter-json-3.5.4.jar;C:\Users\sneha\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.19.2\jackson-databind-2.19.2.jar;C:\Users\sneha\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jdk8\2.19.2\jackson-datatype-jdk8-2.19.2.jar;C:\Users\sneha\.m2\repository\com\fasterxml\jackson\module\jackson-module-parameter-names\2.19.2\jackson-module-parameter-names-2.19.2.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-reactor-netty\3.5.4\spring-boot-starter-reactor-netty-3.5.4.jar;C:\Users\sneha\.m2\repository\io\projectreactor\netty\reactor-netty-http\1.2.8\reactor-netty-http-1.2.8.jar;C:\Users\sneha\.m2\repository\io\netty\netty-codec-http\4.1.123.Final\netty-codec-http-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-codec-http2\4.1.123.Final\netty-codec-http2-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-web\6.2.9\spring-web-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-beans\6.2.9\spring-beans-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-webflux\6.2.9\spring-webflux-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-actuator\3.5.4\spring-boot-starter-actuator-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-actuator-autoconfigure\3.5.4\spring-boot-actuator-autoconfigure-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-actuator\3.5.4\spring-boot-actuator-3.5.4.jar;C:\Users\sneha\.m2\repository\io\micrometer\micrometer-observation\1.15.2\micrometer-observation-1.15.2.jar;C:\Users\sneha\.m2\repository\io\micrometer\micrometer-commons\1.15.2\micrometer-commons-1.15.2.jar;C:\Users\sneha\.m2\repository\io\micrometer\micrometer-jakarta9\1.15.2\micrometer-jakarta9-1.15.2.jar;C:\Users\sneha\.m2\repository\io\micrometer\micrometer-core\1.15.2\micrometer-core-1.15.2.jar;C:\Users\sneha\.m2\repository\org\hdrhistogram\HdrHistogram\2.2.2\HdrHistogram-2.2.2.jar;C:\Users\sneha\.m2\repository\org\latencyutils\LatencyUtils\2.0.3\LatencyUtils-2.0.3.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-validation\3.5.4\spring-boot-starter-validation-3.5.4.jar;C:\Users\sneha\.m2\repository\org\apache\tomcat\embed\tomcat-embed-el\10.1.43\tomcat-embed-el-10.1.43.jar;C:\Users\sneha\.m2\repository\org\hibernate\validator\hibernate-validator\8.0.2.Final\hibernate-validator-8.0.2.Final.jar;C:\Users\sneha\.m2\repository\jakarta\validation\jakarta.validation-api\3.0.2\jakarta.validation-api-3.0.2.jar;C:\Users\sneha\.m2\repository\org\jboss\logging\jboss-logging\3.6.1.Final\jboss-logging-3.6.1.Final.jar;C:\Users\sneha\.m2\repository\com\fasterxml\classmate\1.7.0\classmate-1.7.0.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-security\3.5.4\spring-boot-starter-security-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-aop\6.2.9\spring-aop-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\security\spring-security-config\6.5.2\spring-security-config-6.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-context\6.2.9\spring-context-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\security\spring-security-web\6.5.2\spring-security-web-6.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-expression\6.2.9\spring-expression-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-oauth2-resource-server\3.5.4\spring-boot-starter-oauth2-resource-server-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\security\spring-security-core\6.5.2\spring-security-core-6.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\security\spring-security-crypto\6.5.2\spring-security-crypto-6.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\security\spring-security-oauth2-resource-server\6.5.2\spring-security-oauth2-resource-server-6.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\security\spring-security-oauth2-core\6.5.2\spring-security-oauth2-core-6.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\security\spring-security-oauth2-jose\6.5.2\spring-security-oauth2-jose-6.5.2.jar;C:\Users\sneha\.m2\repository\com\nimbusds\nimbus-jose-jwt\9.37.3\nimbus-jose-jwt-9.37.3.jar;C:\Users\sneha\.m2\repository\com\github\stephenc\jcip\jcip-annotations\1.0-1\jcip-annotations-1.0-1.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-data-redis-reactive\3.5.4\spring-boot-starter-data-redis-reactive-3.5.4.jar;C:\Users\sneha\.m2\repository\io\lettuce\lettuce-core\6.6.0.RELEASE\lettuce-core-6.6.0.RELEASE.jar;C:\Users\sneha\.m2\repository\redis\clients\authentication\redis-authx-core\0.1.1-beta2\redis-authx-core-0.1.1-beta2.jar;C:\Users\sneha\.m2\repository\io\netty\netty-common\4.1.123.Final\netty-common-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-handler\4.1.123.Final\netty-handler-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-resolver\4.1.123.Final\netty-resolver-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-buffer\4.1.123.Final\netty-buffer-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-transport-native-unix-common\4.1.123.Final\netty-transport-native-unix-common-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-codec\4.1.123.Final\netty-codec-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-transport\4.1.123.Final\netty-transport-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\projectreactor\reactor-core\3.7.8\reactor-core-3.7.8.jar;C:\Users\sneha\.m2\repository\org\reactivestreams\reactive-streams\1.0.4\reactive-streams-1.0.4.jar;C:\Users\sneha\.m2\repository\org\springframework\data\spring-data-redis\3.5.2\spring-data-redis-3.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\data\spring-data-keyvalue\3.5.2\spring-data-keyvalue-3.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-tx\6.2.9\spring-tx-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-oxm\6.2.9\spring-oxm-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-context-support\6.2.9\spring-context-support-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-data-r2dbc\3.5.4\spring-boot-starter-data-r2dbc-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\data\spring-data-r2dbc\3.5.2\spring-data-r2dbc-3.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\data\spring-data-relational\3.5.2\spring-data-relational-3.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\data\spring-data-commons\3.5.2\spring-data-commons-3.5.2.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-jdbc\6.2.9\spring-jdbc-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-r2dbc\6.2.9\spring-r2dbc-6.2.9.jar;C:\Users\sneha\.m2\repository\io\r2dbc\r2dbc-spi\1.0.0.RELEASE\r2dbc-spi-1.0.0.RELEASE.jar;C:\Users\sneha\.m2\repository\io\r2dbc\r2dbc-pool\1.0.2.RELEASE\r2dbc-pool-1.0.2.RELEASE.jar;C:\Users\sneha\.m2\repository\io\projectreactor\addons\reactor-pool\1.1.3\reactor-pool-1.1.3.jar;C:\Users\sneha\.m2\repository\org\postgresql\r2dbc-postgresql\1.0.7.RELEASE\r2dbc-postgresql-1.0.7.RELEASE.jar;C:\Users\sneha\.m2\repository\com\ongres\scram\client\2.1\client-2.1.jar;C:\Users\sneha\.m2\repository\com\ongres\scram\common\2.1\common-2.1.jar;C:\Users\sneha\.m2\repository\com\ongres\stringprep\saslprep\1.1\saslprep-1.1.jar;C:\Users\sneha\.m2\repository\com\ongres\stringprep\stringprep\1.1\stringprep-1.1.jar;C:\Users\sneha\.m2\repository\io\projectreactor\netty\reactor-netty-core\1.2.8\reactor-netty-core-1.2.8.jar;C:\Users\sneha\.m2\repository\io\netty\netty-handler-proxy\4.1.123.Final\netty-handler-proxy-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-codec-socks\4.1.123.Final\netty-codec-socks-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-resolver-dns\4.1.123.Final\netty-resolver-dns-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-codec-dns\4.1.123.Final\netty-codec-dns-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-resolver-dns-native-macos\4.1.123.Final\netty-resolver-dns-native-macos-4.1.123.Final-osx-x86_64.jar;C:\Users\sneha\.m2\repository\io\netty\netty-resolver-dns-classes-macos\4.1.123.Final\netty-resolver-dns-classes-macos-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\io\netty\netty-transport-native-epoll\4.1.123.Final\netty-transport-native-epoll-4.1.123.Final-linux-x86_64.jar;C:\Users\sneha\.m2\repository\io\netty\netty-transport-classes-epoll\4.1.123.Final\netty-transport-classes-epoll-4.1.123.Final.jar;C:\Users\sneha\.m2\repository\org\flywaydb\flyway-core\11.7.2\flyway-core-11.7.2.jar;C:\Users\sneha\.m2\repository\com\fasterxml\jackson\dataformat\jackson-dataformat-toml\2.19.2\jackson-dataformat-toml-2.19.2.jar;C:\Users\sneha\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.19.2\jackson-core-2.19.2.jar;C:\Users\sneha\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.19.2\jackson-datatype-jsr310-2.19.2.jar;C:\Users\sneha\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.19.2\jackson-annotations-2.19.2.jar;C:\Users\sneha\.m2\repository\org\flywaydb\flyway-database-postgresql\11.7.2\flyway-database-postgresql-11.7.2.jar;C:\Users\sneha\.m2\repository\org\postgresql\postgresql\42.7.7\postgresql-42.7.7.jar;C:\Users\sneha\.m2\repository\org\checkerframework\checker-qual\3.49.3\checker-qual-3.49.3.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-starter-test\3.5.4\spring-boot-starter-test-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-test\3.5.4\spring-boot-test-3.5.4.jar;C:\Users\sneha\.m2\repository\org\springframework\boot\spring-boot-test-autoconfigure\3.5.4\spring-boot-test-autoconfigure-3.5.4.jar;C:\Users\sneha\.m2\repository\com\jayway\jsonpath\json-path\2.9.0\json-path-2.9.0.jar;C:\Users\sneha\.m2\repository\jakarta\xml\bind\jakarta.xml.bind-api\4.0.2\jakarta.xml.bind-api-4.0.2.jar;C:\Users\sneha\.m2\repository\jakarta\activation\jakarta.activation-api\2.1.3\jakarta.activation-api-2.1.3.jar;C:\Users\sneha\.m2\repository\net\minidev\json-smart\2.5.2\json-smart-2.5.2.jar;C:\Users\sneha\.m2\repository\net\minidev\accessors-smart\2.5.2\accessors-smart-2.5.2.jar;C:\Users\sneha\.m2\repository\org\ow2\asm\asm\9.7.1\asm-9.7.1.jar;C:\Users\sneha\.m2\repository\org\assertj\assertj-core\3.27.3\assertj-core-3.27.3.jar;C:\Users\sneha\.m2\repository\net\bytebuddy\byte-buddy\1.17.6\byte-buddy-1.17.6.jar;C:\Users\sneha\.m2\repository\org\awaitility\awaitility\4.2.2\awaitility-4.2.2.jar;C:\Users\sneha\.m2\repository\org\hamcrest\hamcrest\3.0\hamcrest-3.0.jar;C:\Users\sneha\.m2\repository\org\junit\jupiter\junit-jupiter\5.12.2\junit-jupiter-5.12.2.jar;C:\Users\sneha\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.12.2\junit-jupiter-api-5.12.2.jar;C:\Users\sneha\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\sneha\.m2\repository\org\junit\platform\junit-platform-commons\1.12.2\junit-platform-commons-1.12.2.jar;C:\Users\sneha\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\sneha\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.12.2\junit-jupiter-params-5.12.2.jar;C:\Users\sneha\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.12.2\junit-jupiter-engine-5.12.2.jar;C:\Users\sneha\.m2\repository\org\junit\platform\junit-platform-engine\1.12.2\junit-platform-engine-1.12.2.jar;C:\Users\sneha\.m2\repository\org\mockito\mockito-core\5.17.0\mockito-core-5.17.0.jar;C:\Users\sneha\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.6\byte-buddy-agent-1.17.6.jar;C:\Users\sneha\.m2\repository\org\objenesis\objenesis\3.3\objenesis-3.3.jar;C:\Users\sneha\.m2\repository\org\mockito\mockito-junit-jupiter\5.17.0\mockito-junit-jupiter-5.17.0.jar;C:\Users\sneha\.m2\repository\org\skyscreamer\jsonassert\1.5.3\jsonassert-1.5.3.jar;C:\Users\sneha\.m2\repository\com\vaadin\external\google\android-json\0.0.20131108.vaadin1\android-json-0.0.20131108.vaadin1.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-core\6.2.9\spring-core-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-jcl\6.2.9\spring-jcl-6.2.9.jar;C:\Users\sneha\.m2\repository\org\springframework\spring-test\6.2.9\spring-test-6.2.9.jar;C:\Users\sneha\.m2\repository\org\xmlunit\xmlunit-core\2.10.3\xmlunit-core-2.10.3.jar;C:\Users\sneha\.m2\repository\org\springframework\security\spring-security-test\6.5.2\spring-security-test-6.5.2.jar;C:\Users\sneha\.m2\repository\io\projectreactor\reactor-test\3.7.8\reactor-test-3.7.8.jar;C:\Users\sneha\.m2\repository\com\github\fppt\jedis-mock\1.1.21\jedis-mock-1.1.21.jar;C:\Users\sneha\.m2\repository\org\slf4j\slf4j-api\2.0.17\slf4j-api-2.0.17.jar;C:\Users\sneha\.m2\repository\org\luaj\luaj-jse\3.0.1\luaj-jse-3.0.1.jar;C:\Users\sneha\.m2\repository\redis\clients\jedis\6.0.0\jedis-6.0.0.jar;C:\Users\sneha\.m2\repository\org\apache\commons\commons-pool2\2.12.1\commons-pool2-2.12.1.jar;C:\Users\sneha\.m2\repository\org\json\json\20250107\json-20250107.jar;C:\Users\sneha\.m2\repository\com\google\code\gson\gson\2.13.1\gson-2.13.1.jar;C:\Users\sneha\.m2\repository\com\google\errorprone\error_prone_annotations\2.38.0\error_prone_annotations-2.38.0.jar;C:\Users\sneha\.m2\repository\io\r2dbc\r2dbc-h2\1.0.0.RELEASE\r2dbc-h2-1.0.0.RELEASE.jar;C:\Users\sneha\.m2\repository\com\h2database\h2\2.3.232\h2-2.3.232.jar;C:\Users\sneha\.m2\repository\org\testcontainers\junit-jupiter\1.21.3\junit-jupiter-1.21.3.jar;C:\Users\sneha\.m2\repository\org\testcontainers\testcontainers\1.21.3\testcontainers-1.21.3.jar;C:\Users\sneha\.m2\repository\junit\junit\4.13.2\junit-4.13.2.jar;C:\Users\sneha\.m2\repository\org\hamcrest\hamcrest-core\3.0\hamcrest-core-3.0.jar;C:\Users\sneha\.m2\repository\org\apache\commons\commons-compress\1.24.0\commons-compress-1.24.0.jar;C:\Users\sneha\.m2\repository\org\rnorth\duct-tape\duct-tape\1.0.8\duct-tape-1.0.8.jar;C:\Users\sneha\.m2\repository\org\jetbrains\annotations\17.0.0\annotations-17.0.0.jar;C:\Users\sneha\.m2\repository\com\github\docker-java\docker-java-api\3.4.2\docker-java-api-3.4.2.jar;C:\Users\sneha\.m2\repository\com\github\docker-java\docker-java-transport-zerodep\3.4.2\docker-java-transport-zerodep-3.4.2.jar;C:\Users\sneha\.m2\repository\com\github\docker-java\docker-java-transport\3.4.2\docker-java-transport-3.4.2.jar;C:\Users\sneha\.m2\repository\net\java\dev\jna\jna\5.13.0\jna-5.13.0.jar;C:\Users\sneha\.m2\repository\org\testcontainers\postgresql\1.21.3\postgresql-1.21.3.jar;C:\Users\sneha\.m2\repository\org\testcontainers\jdbc\1.21.3\jdbc-1.21.3.jar;C:\Users\sneha\.m2\repository\org\testcontainers\database-commons\1.21.3\database-commons-1.21.3.jar;C:\Users\sneha\.m2\repository\org\testcontainers\r2dbc\1.21.3\r2dbc-1.21.3.jar;"/>
     <property name="sun.cpu.endian" value="little"/>
@@ -30,8 +32,11 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
-    <property name="surefire.real.class.path" value="C:\Users\sneha\AppData\Local\Temp\surefire12409819598068944021\surefirebooter-20261130141121461_3.jar"/>
+    <property name="FILE_LOG_CHARSET" value="UTF-8"/>
+    <property name="java.awt.headless" value="true"/>
+    <property name="surefire.real.class.path" value="C:\Users\sneha\AppData\Local\Temp\surefire18433116763701035411\surefirebooter-20261130141534701_3.jar"/>
     <property name="user.script" value=""/>
+    <property name="polyglot.engine.WarnInterpreterOnly" value="false"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="25.0.1+8-LTS-27"/>
     <property name="user.name" value="sneha"/>
@@ -48,7 +53,9 @@
     <property name="user.dir" value="C:\Aegis_ai_llm_firewall\backend"/>
     <property name="os.arch" value="amd64"/>
     <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="PID" value="23536"/>
     <property name="sun.os.patch.level" value=""/>
+    <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
     <property name="native.encoding" value="Cp1252"/>
     <property name="java.library.path" value="C:\Program Files\jdk-25.0.1\bin;C:\windows\Sun\Java\bin;C:\windows\system32;C:\windows;C:/Users/sneha/.gemini/antigravity/bin;C:\windows\system32;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;mvn : The term &apos;mvn&apos; is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name,;C:\Program Files\jdk-25.0.1;C:\Program Files\Git\cmd;C:\Program Files\jdk-25.0.1\bin;C:\Program Files\apache-maven-3.9.11\bin;C:\Program Files\apache-maven-3.9.11\bin;C:\Program Files\nodejs\;C:\msys64\installerResources\ucrt64\bin;C:\Program Files\MongoDB\Server\8.3\bin;C:\Program Files\Go\bin;C:\Users\sneha\AppData\Local\Programs\Python\Python313\Scripts\;C:\Users\sneha\AppData\Local\Programs\Python\Python313\;C:\Users\sneha\AppData\Local\Programs\Python\Launcher\;C:\Users\sneha\.local\bin;C:\Users\sneha\AppData\Local\Microsoft\WindowsApps;C:\Users\sneha\AppData\Local\Programs\Microsoft VS Code\bin;C:\Program Files\apache-maven-3.9.11-bin\apache-maven-3.9.11\bin;C:\Program Files\jdk-25.0.1;C:\Program Files\MySQL\MySQL Server 8.0\bin;C:\Program Files\jdk-25.0.1\bin;C:\Program Files\apache-maven-3.9.11\bin;C:\Users\sneha\AppData\Roaming\npm;C:\msys64\installerResources\ucrt64\bin;C:\Program Files\MongoDB\Server\8.3\bin;C:\Users\sneha\go\bin;C:\Program Files\Go\bin;C:\Users\sneha\AppData\Local\Programs\Antigravity IDE\bin;."/>
     <property name="java.vm.info" value="mixed mode, sharing"/>
@@ -58,338 +65,80 @@
     <property name="stdin.encoding" value="Cp1252"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="69.0"/>
+    <property name="LOGGED_APPLICATION_NAME" value="[ai-security-gateway] "/>
   </properties>
-  <testcase name="shouldSupportCacheHitMissIsolationAndGuardAgainstErrorsOrDisabledConfig" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.002">
-    <error type="java.lang.ExceptionInInitializerError"><![CDATA[java.lang.ExceptionInInitializerError
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Constructor.acquireConstructorAccessor(Constructor.java:546)
-	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:496)
-	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-Caused by: java.lang.IllegalStateException: failed to create a child event loop
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:88)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:60)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:49)
-	at io.netty.channel.MultithreadEventLoopGroup.<init>(MultithreadEventLoopGroup.java:59)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:87)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:82)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:69)
-	at reactor.netty.resources.DefaultLoopResources.cacheNioServerLoops(DefaultLoopResources.java:214)
-	at reactor.netty.resources.DefaultLoopResources.onServer(DefaultLoopResources.java:156)
-	at reactor.netty.tcp.TcpResources.onServer(TcpResources.java:271)
-	at reactor.netty.transport.ServerTransportConfig.childEventLoopGroup(ServerTransportConfig.java:206)
-	at reactor.netty.transport.ServerTransport.lambda$bind$0(ServerTransport.java:116)
-	at reactor.core.publisher.MonoCreate.subscribe(MonoCreate.java:61)
-	at reactor.core.publisher.Mono.subscribe(Mono.java:4576)
-	at reactor.core.publisher.Mono.block(Mono.java:1806)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:154)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:139)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.startDownstreamServer(RateLimitAndCacheIntegrationTest.java:411)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.<clinit>(RateLimitAndCacheIntegrationTest.java:58)
-	... 8 more
-	Suppressed: java.lang.Exception: #block terminated with an error
-		at reactor.core.publisher.BlockingSingleSubscriber.blockingGet(BlockingSingleSubscriber.java:146)
-		at reactor.core.publisher.Mono.block(Mono.java:1807)
-		... 12 more
-Caused by: io.netty.channel.ChannelException: failed to open a new selector
-	at io.netty.channel.nio.NioEventLoop.openSelector(NioEventLoop.java:179)
-	at io.netty.channel.nio.NioEventLoop.<init>(NioEventLoop.java:146)
-	at io.netty.channel.nio.NioEventLoopGroup.newChild(NioEventLoopGroup.java:183)
-	at io.netty.channel.nio.NioEventLoopGroup.newChild(NioEventLoopGroup.java:38)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:84)
-	... 26 more
-Caused by: java.io.IOException: Unable to establish loopback connection
-	at java.base/sun.nio.ch.PipeImpl$Initializer.init(PipeImpl.java:96)
-	at java.base/sun.nio.ch.PipeImpl.<init>(PipeImpl.java:186)
-	at java.base/sun.nio.ch.WEPollSelectorImpl.<init>(WEPollSelectorImpl.java:78)
-	at java.base/sun.nio.ch.WEPollSelectorProvider.openSelector(WEPollSelectorProvider.java:33)
-	at io.netty.channel.nio.NioEventLoop.openSelector(NioEventLoop.java:177)
-	... 30 more
-Caused by: java.net.SocketException: Permission denied: connect
-	at java.base/sun.nio.ch.Net.connect0(Native Method)
-	at java.base/sun.nio.ch.Net.connect(Net.java:546)
-	at java.base/sun.nio.ch.Net.connect(Net.java:553)
-	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:952)
-	at java.base/java.nio.channels.SocketChannel.open(SocketChannel.java:281)
-	at java.base/sun.nio.ch.PipeImpl$Initializer$LoopbackConnector.run(PipeImpl.java:123)
-	at java.base/sun.nio.ch.PipeImpl$Initializer.init(PipeImpl.java:78)
-	... 34 more
-]]></error>
-    <system-out><![CDATA[14:11:24.638 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest]: RateLimitAndCacheIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-14:11:24.646 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zenotech.securitygateway.SecurityGatewayApplication for test class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
+  <testcase name="shouldSupportCacheHitMissIsolationAndGuardAgainstErrorsOrDisabledConfig" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.073">
+    <system-out><![CDATA[2026-11-30T14:15:47.441+05:30  INFO 23536 --- [ai-security-gateway] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest]: RateLimitAndCacheIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-30T14:15:47.463+05:30  INFO 23536 --- [ai-security-gateway] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.zenotech.securitygateway.SecurityGatewayApplication for test class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.4)
+
+2026-11-30T14:15:47.871+05:30  WARN 23536 --- [ai-security-gateway] [           main] ory$DuplicateJsonObjectContextCustomizer : 
+
+Found multiple occurrences of org.json.JSONObject on the class path:
+
+	jar:file:/C:/Users/sneha/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar!/org/json/JSONObject.class
+	jar:file:/C:/Users/sneha/.m2/repository/org/json/json/20250107/json-20250107.jar!/org/json/JSONObject.class
+
+You may wish to exclude one of them to ensure predictable runtime behavior
+
+2026-11-30T14:15:47.901+05:30  INFO 23536 --- [ai-security-gateway] [           main] c.z.s.f.RateLimitAndCacheIntegrationTest : Starting RateLimitAndCacheIntegrationTest using Java 25.0.1 with PID 23536 (started by sneha in C:\Aegis_ai_llm_firewall\backend)
+2026-11-30T14:15:47.904+05:30  INFO 23536 --- [ai-security-gateway] [           main] c.z.s.f.RateLimitAndCacheIntegrationTest : No active profile set, falling back to 1 default profile: "default"
+2026-11-30T14:15:49.987+05:30  INFO 23536 --- [ai-security-gateway] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-11-30T14:15:49.988+05:30  INFO 23536 --- [ai-security-gateway] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data R2DBC repositories in DEFAULT mode.
+2026-11-30T14:15:50.054+05:30  INFO 23536 --- [ai-security-gateway] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 58 ms. Found 4 R2DBC repository interfaces.
+2026-11-30T14:15:50.597+05:30  INFO 23536 --- [ai-security-gateway] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-11-30T14:15:50.599+05:30  INFO 23536 --- [ai-security-gateway] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-11-30T14:15:50.709+05:30  INFO 23536 --- [ai-security-gateway] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.zenotech.securitygateway.repository.AuditLogRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-11-30T14:15:50.712+05:30  INFO 23536 --- [ai-security-gateway] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.zenotech.securitygateway.repository.EmployeeUsageRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-11-30T14:15:50.713+05:30  INFO 23536 --- [ai-security-gateway] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.zenotech.securitygateway.repository.SecurityEventRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-11-30T14:15:50.714+05:30  INFO 23536 --- [ai-security-gateway] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.zenotech.securitygateway.repository.TokenUsageRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-11-30T14:15:50.720+05:30  INFO 23536 --- [ai-security-gateway] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 109 ms. Found 0 Redis repository interfaces.
+2026-11-30T14:15:51.009+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=6d9ee910-1b6c-3eeb-b300-bcc9e4df6ac3
+2026-11-30T14:15:51.597+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [After]
+2026-11-30T14:15:51.597+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Before]
+2026-11-30T14:15:51.597+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Between]
+2026-11-30T14:15:51.597+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Cookie]
+2026-11-30T14:15:51.597+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Header]
+2026-11-30T14:15:51.598+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Host]
+2026-11-30T14:15:51.598+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Method]
+2026-11-30T14:15:51.598+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Path]
+2026-11-30T14:15:51.598+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Query]
+2026-11-30T14:15:51.598+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [ReadBody]
+2026-11-30T14:15:51.598+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [RemoteAddr]
+2026-11-30T14:15:51.598+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [XForwardedRemoteAddr]
+2026-11-30T14:15:51.598+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Weight]
+2026-11-30T14:15:51.598+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [CloudFoundryRouteService]
+2026-11-30T14:15:51.715+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-30T14:15:51.760+05:30  INFO 23536 --- [ai-security-gateway] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:audit_rl_ctx (H2 2.3)
+2026-11-30T14:15:51.765+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-30T14:15:51.766+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.002s)
+2026-11-30T14:15:51.767+05:30  INFO 23536 --- [ai-security-gateway] [           main] org.flywaydb.core.Flyway                 : All configured schemas are empty; baseline operation skipped. A baseline or migration script with a lower version than the baseline version may execute if available. Check the Schemas parameter if this is not intended.
+2026-11-30T14:15:51.767+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-30T14:15:51.772+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-30T14:15:51.779+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - init audit tables"
+2026-11-30T14:15:51.794+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - add token usage table"
+2026-11-30T14:15:51.800+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.016s)
+2026-11-30T14:15:51.874+05:30  INFO 23536 --- [ai-security-gateway] [           main] o.s.b.web.embedded.netty.NettyWebServer  : Netty started on port 56718 (http)
+2026-11-30T14:15:51.901+05:30  INFO 23536 --- [ai-security-gateway] [           main] c.z.s.f.RateLimitAndCacheIntegrationTest : Started RateLimitAndCacheIntegrationTest in 4.405 seconds (process running for 17.008)
 ]]></system-out>
   </testcase>
-  <testcase name="shouldServeCachedResponseFromGatewayUsingSanitizedPromptKey" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.001">
-    <error message="Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" type="java.lang.NoClassDefFoundError"><![CDATA[java.lang.NoClassDefFoundError: Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Constructor.acquireConstructorAccessor(Constructor.java:546)
-	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:496)
-	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: failed to create a child event loop [in thread "main"]
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:88)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:60)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:49)
-	at io.netty.channel.MultithreadEventLoopGroup.<init>(MultithreadEventLoopGroup.java:59)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:87)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:82)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:69)
-	at reactor.netty.resources.DefaultLoopResources.cacheNioServerLoops(DefaultLoopResources.java:214)
-	at reactor.netty.resources.DefaultLoopResources.onServer(DefaultLoopResources.java:156)
-	at reactor.netty.tcp.TcpResources.onServer(TcpResources.java:271)
-	at reactor.netty.transport.ServerTransportConfig.childEventLoopGroup(ServerTransportConfig.java:206)
-	at reactor.netty.transport.ServerTransport.lambda$bind$0(ServerTransport.java:116)
-	at reactor.core.publisher.MonoCreate.subscribe(MonoCreate.java:61)
-	at reactor.core.publisher.Mono.subscribe(Mono.java:4576)
-	at reactor.core.publisher.Mono.block(Mono.java:1806)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:154)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:139)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.startDownstreamServer(RateLimitAndCacheIntegrationTest.java:411)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.<clinit>(RateLimitAndCacheIntegrationTest.java:58)
-	... 8 more
-]]></error>
+  <testcase name="shouldServeCachedResponseFromGatewayUsingSanitizedPromptKey" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.073"/>
+  <testcase name="shouldResetRateLimitAfterRollingWindowExpires" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.06"/>
+  <testcase name="shouldNotCountRejectedUnauthenticatedRequestsAgainstEmployeeQuota" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.077"/>
+  <testcase name="shouldAllowFirstTenRequestsAndRejectEleventhWithTooManyRequests" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.301"/>
+  <testcase name="shouldIsolateRateLimitsAcrossDifferentTenantsForSameEmployeeId" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.186">
+    <system-out><![CDATA[2026-11-30T14:15:52.591+05:30  INFO 23536 --- [ai-security-gateway] [ecutorLoop-3-11] i.l.core.protocol.ConnectionWatchdog     : Reconnecting, last destination was 127.0.0.1/<unresolved>:56700
+2026-11-30T14:15:52.593+05:30  WARN 23536 --- [ai-security-gateway] [ioEventLoop-5-1] i.l.core.protocol.ConnectionWatchdog     : Cannot reconnect to [127.0.0.1/<unresolved>:56700]: Connection refused: getsockopt: /127.0.0.1:56700
+]]></system-out>
   </testcase>
-  <testcase name="shouldResetRateLimitAfterRollingWindowExpires" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.001">
-    <error message="Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" type="java.lang.NoClassDefFoundError"><![CDATA[java.lang.NoClassDefFoundError: Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Constructor.acquireConstructorAccessor(Constructor.java:546)
-	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:496)
-	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: failed to create a child event loop [in thread "main"]
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:88)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:60)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:49)
-	at io.netty.channel.MultithreadEventLoopGroup.<init>(MultithreadEventLoopGroup.java:59)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:87)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:82)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:69)
-	at reactor.netty.resources.DefaultLoopResources.cacheNioServerLoops(DefaultLoopResources.java:214)
-	at reactor.netty.resources.DefaultLoopResources.onServer(DefaultLoopResources.java:156)
-	at reactor.netty.tcp.TcpResources.onServer(TcpResources.java:271)
-	at reactor.netty.transport.ServerTransportConfig.childEventLoopGroup(ServerTransportConfig.java:206)
-	at reactor.netty.transport.ServerTransport.lambda$bind$0(ServerTransport.java:116)
-	at reactor.core.publisher.MonoCreate.subscribe(MonoCreate.java:61)
-	at reactor.core.publisher.Mono.subscribe(Mono.java:4576)
-	at reactor.core.publisher.Mono.block(Mono.java:1806)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:154)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:139)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.startDownstreamServer(RateLimitAndCacheIntegrationTest.java:411)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.<clinit>(RateLimitAndCacheIntegrationTest.java:58)
-	... 8 more
-]]></error>
-  </testcase>
-  <testcase name="shouldNotCountRejectedUnauthenticatedRequestsAgainstEmployeeQuota" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.001">
-    <error message="Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" type="java.lang.NoClassDefFoundError"><![CDATA[java.lang.NoClassDefFoundError: Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Constructor.acquireConstructorAccessor(Constructor.java:546)
-	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:496)
-	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: failed to create a child event loop [in thread "main"]
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:88)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:60)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:49)
-	at io.netty.channel.MultithreadEventLoopGroup.<init>(MultithreadEventLoopGroup.java:59)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:87)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:82)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:69)
-	at reactor.netty.resources.DefaultLoopResources.cacheNioServerLoops(DefaultLoopResources.java:214)
-	at reactor.netty.resources.DefaultLoopResources.onServer(DefaultLoopResources.java:156)
-	at reactor.netty.tcp.TcpResources.onServer(TcpResources.java:271)
-	at reactor.netty.transport.ServerTransportConfig.childEventLoopGroup(ServerTransportConfig.java:206)
-	at reactor.netty.transport.ServerTransport.lambda$bind$0(ServerTransport.java:116)
-	at reactor.core.publisher.MonoCreate.subscribe(MonoCreate.java:61)
-	at reactor.core.publisher.Mono.subscribe(Mono.java:4576)
-	at reactor.core.publisher.Mono.block(Mono.java:1806)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:154)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:139)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.startDownstreamServer(RateLimitAndCacheIntegrationTest.java:411)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.<clinit>(RateLimitAndCacheIntegrationTest.java:58)
-	... 8 more
-]]></error>
-  </testcase>
-  <testcase name="shouldAllowFirstTenRequestsAndRejectEleventhWithTooManyRequests" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.001">
-    <error message="Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" type="java.lang.NoClassDefFoundError"><![CDATA[java.lang.NoClassDefFoundError: Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Constructor.acquireConstructorAccessor(Constructor.java:546)
-	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:496)
-	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: failed to create a child event loop [in thread "main"]
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:88)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:60)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:49)
-	at io.netty.channel.MultithreadEventLoopGroup.<init>(MultithreadEventLoopGroup.java:59)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:87)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:82)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:69)
-	at reactor.netty.resources.DefaultLoopResources.cacheNioServerLoops(DefaultLoopResources.java:214)
-	at reactor.netty.resources.DefaultLoopResources.onServer(DefaultLoopResources.java:156)
-	at reactor.netty.tcp.TcpResources.onServer(TcpResources.java:271)
-	at reactor.netty.transport.ServerTransportConfig.childEventLoopGroup(ServerTransportConfig.java:206)
-	at reactor.netty.transport.ServerTransport.lambda$bind$0(ServerTransport.java:116)
-	at reactor.core.publisher.MonoCreate.subscribe(MonoCreate.java:61)
-	at reactor.core.publisher.Mono.subscribe(Mono.java:4576)
-	at reactor.core.publisher.Mono.block(Mono.java:1806)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:154)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:139)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.startDownstreamServer(RateLimitAndCacheIntegrationTest.java:411)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.<clinit>(RateLimitAndCacheIntegrationTest.java:58)
-	... 8 more
-]]></error>
-  </testcase>
-  <testcase name="shouldIsolateRateLimitsAcrossDifferentTenantsForSameEmployeeId" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.001">
-    <error message="Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" type="java.lang.NoClassDefFoundError"><![CDATA[java.lang.NoClassDefFoundError: Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Constructor.acquireConstructorAccessor(Constructor.java:546)
-	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:496)
-	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: failed to create a child event loop [in thread "main"]
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:88)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:60)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:49)
-	at io.netty.channel.MultithreadEventLoopGroup.<init>(MultithreadEventLoopGroup.java:59)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:87)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:82)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:69)
-	at reactor.netty.resources.DefaultLoopResources.cacheNioServerLoops(DefaultLoopResources.java:214)
-	at reactor.netty.resources.DefaultLoopResources.onServer(DefaultLoopResources.java:156)
-	at reactor.netty.tcp.TcpResources.onServer(TcpResources.java:271)
-	at reactor.netty.transport.ServerTransportConfig.childEventLoopGroup(ServerTransportConfig.java:206)
-	at reactor.netty.transport.ServerTransport.lambda$bind$0(ServerTransport.java:116)
-	at reactor.core.publisher.MonoCreate.subscribe(MonoCreate.java:61)
-	at reactor.core.publisher.Mono.subscribe(Mono.java:4576)
-	at reactor.core.publisher.Mono.block(Mono.java:1806)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:154)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:139)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.startDownstreamServer(RateLimitAndCacheIntegrationTest.java:411)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.<clinit>(RateLimitAndCacheIntegrationTest.java:58)
-	... 8 more
-]]></error>
-  </testcase>
-  <testcase name="shouldIsolateRateLimitsAcrossDifferentEmployees" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.001">
-    <error message="Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" type="java.lang.NoClassDefFoundError"><![CDATA[java.lang.NoClassDefFoundError: Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Constructor.acquireConstructorAccessor(Constructor.java:546)
-	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:496)
-	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: failed to create a child event loop [in thread "main"]
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:88)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:60)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:49)
-	at io.netty.channel.MultithreadEventLoopGroup.<init>(MultithreadEventLoopGroup.java:59)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:87)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:82)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:69)
-	at reactor.netty.resources.DefaultLoopResources.cacheNioServerLoops(DefaultLoopResources.java:214)
-	at reactor.netty.resources.DefaultLoopResources.onServer(DefaultLoopResources.java:156)
-	at reactor.netty.tcp.TcpResources.onServer(TcpResources.java:271)
-	at reactor.netty.transport.ServerTransportConfig.childEventLoopGroup(ServerTransportConfig.java:206)
-	at reactor.netty.transport.ServerTransport.lambda$bind$0(ServerTransport.java:116)
-	at reactor.core.publisher.MonoCreate.subscribe(MonoCreate.java:61)
-	at reactor.core.publisher.Mono.subscribe(Mono.java:4576)
-	at reactor.core.publisher.Mono.block(Mono.java:1806)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:154)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:139)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.startDownstreamServer(RateLimitAndCacheIntegrationTest.java:411)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.<clinit>(RateLimitAndCacheIntegrationTest.java:58)
-	... 8 more
-]]></error>
-  </testcase>
-  <testcase name="shouldReportRedisHealthUp" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.0">
-    <error message="Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" type="java.lang.NoClassDefFoundError"><![CDATA[java.lang.NoClassDefFoundError: Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Constructor.acquireConstructorAccessor(Constructor.java:546)
-	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:496)
-	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: failed to create a child event loop [in thread "main"]
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:88)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:60)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:49)
-	at io.netty.channel.MultithreadEventLoopGroup.<init>(MultithreadEventLoopGroup.java:59)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:87)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:82)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:69)
-	at reactor.netty.resources.DefaultLoopResources.cacheNioServerLoops(DefaultLoopResources.java:214)
-	at reactor.netty.resources.DefaultLoopResources.onServer(DefaultLoopResources.java:156)
-	at reactor.netty.tcp.TcpResources.onServer(TcpResources.java:271)
-	at reactor.netty.transport.ServerTransportConfig.childEventLoopGroup(ServerTransportConfig.java:206)
-	at reactor.netty.transport.ServerTransport.lambda$bind$0(ServerTransport.java:116)
-	at reactor.core.publisher.MonoCreate.subscribe(MonoCreate.java:61)
-	at reactor.core.publisher.Mono.subscribe(Mono.java:4576)
-	at reactor.core.publisher.Mono.block(Mono.java:1806)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:154)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:139)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.startDownstreamServer(RateLimitAndCacheIntegrationTest.java:411)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.<clinit>(RateLimitAndCacheIntegrationTest.java:58)
-	... 8 more
-]]></error>
-  </testcase>
-  <testcase name="" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.043">
-    <error message="Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" type="java.lang.NoClassDefFoundError"><![CDATA[java.lang.NoClassDefFoundError: Could not initialize class com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Method.acquireMethodAccessor(Method.java:711)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:562)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.Collections$UnmodifiableCollection.forEach(Collections.java:1118)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.IllegalStateException: failed to create a child event loop [in thread "main"]
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:88)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:60)
-	at io.netty.util.concurrent.MultithreadEventExecutorGroup.<init>(MultithreadEventExecutorGroup.java:49)
-	at io.netty.channel.MultithreadEventLoopGroup.<init>(MultithreadEventLoopGroup.java:59)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:87)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:82)
-	at io.netty.channel.nio.NioEventLoopGroup.<init>(NioEventLoopGroup.java:69)
-	at reactor.netty.resources.DefaultLoopResources.cacheNioServerLoops(DefaultLoopResources.java:214)
-	at reactor.netty.resources.DefaultLoopResources.onServer(DefaultLoopResources.java:156)
-	at reactor.netty.tcp.TcpResources.onServer(TcpResources.java:271)
-	at reactor.netty.transport.ServerTransportConfig.childEventLoopGroup(ServerTransportConfig.java:206)
-	at reactor.netty.transport.ServerTransport.lambda$bind$0(ServerTransport.java:116)
-	at reactor.core.publisher.MonoCreate.subscribe(MonoCreate.java:61)
-	at reactor.core.publisher.Mono.subscribe(Mono.java:4576)
-	at reactor.core.publisher.Mono.block(Mono.java:1806)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:154)
-	at reactor.netty.transport.ServerTransport.bindNow(ServerTransport.java:139)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.startDownstreamServer(RateLimitAndCacheIntegrationTest.java:411)
-	at com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest.<clinit>(RateLimitAndCacheIntegrationTest.java:58)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized0(Native Method)
-	at java.base/jdk.internal.misc.Unsafe.ensureClassInitialized(Unsafe.java:1169)
-	at java.base/java.lang.reflect.Constructor.acquireConstructorAccessor(Constructor.java:546)
-	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:496)
-	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
-	at java.base/java.util.Optional.orElseGet(Optional.java:364)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	... 1 more
-]]></error>
-  </testcase>
+  <testcase name="shouldIsolateRateLimitsAcrossDifferentEmployees" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.14"/>
+  <testcase name="shouldReportRedisHealthUp" classname="com.zenotech.securitygateway.filter.RateLimitAndCacheIntegrationTest" time="0.004"/>
 </testsuite>
