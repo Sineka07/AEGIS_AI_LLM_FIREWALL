@@ -1,0 +1,87 @@
+# Configurable Prometheus alert rules for AI Security Gateway.
+# Adjust thresholds and "for" durations based on tenant SLA and traffic volume.
+
+groups:
+  - name: aegis-gateway-reliability
+    rules:
+      - alert: HighApplicationErrorRate
+        expr: |
+          (
+            sum(rate(aegis_http_errors_total{status_family="5xx"}[5m]))
+            /
+            clamp_min(sum(rate(aegis_ai_requests_total[5m])), 0.01)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          service: ai-security-gateway
+        annotations:
+          summary: "High 5xx application error rate (> 5%) on AI Security Gateway"
+          description: "Gateway 5xx error ratio exceeded 5% over a 5-minute window."
+
+      - alert: IncreasedAiRequestLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(aegis_ai_request_duration_seconds_bucket[5m])) by (le)
+          ) > 2.0
+        for: 3m
+        labels:
+          severity: warning
+          service: ai-security-gateway
+        annotations:
+          summary: "Increased AI request p95 latency (> 2.0s)"
+          description: "95th percentile latency for /api/v1/ai/chat requests exceeded 2 seconds."
+
+      - alert: LlmProviderFailureSpike
+        expr: |
+          sum by (provider) (increase(aegis_llm_provider_failures_total[5m])) >= 5
+        for: 1m
+        labels:
+          severity: critical
+          service: ai-security-gateway
+        annotations:
+          summary: "LLM provider failure spike detected for {{ $labels.provider }}"
+          description: "Provider {{ $labels.provider }} recorded 5 or more failures within 5 minutes."
+
+      - alert: RedisUnavailable
+        expr: aegis_dependency_up{dependency="redis"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: ai-security-gateway
+        annotations:
+          summary: "Redis connectivity lost (rate limiting failing closed)"
+          description: "Redis health probe reported DOWN for 30 seconds; protected AI endpoints are failing closed."
+
+      - alert: PostgresUnavailable
+        expr: aegis_dependency_up{dependency="postgres"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          service: ai-security-gateway
+        annotations:
+          summary: "PostgreSQL audit database connectivity lost"
+          description: "PostgreSQL R2DBC health probe reported DOWN for 30 seconds; audit-protected requests are failing closed."
+
+  - name: aegis-gateway-security
+    rules:
+      - alert: RepeatedPromptInjectionAttempts
+        expr: sum(increase(aegis_security_prompt_injection_blocked_total[5m])) >= 5
+        for: 1m
+        labels:
+          severity: warning
+          service: ai-security-gateway
+        annotations:
+          summary: "Repeated prompt injection attempts blocked (>= 5 in 5m)"
+          description: "Multiple prompt injection attempts were blocked in the last 5 minutes."
+
+      - alert: HighRateLimitRejections
+        expr: sum(increase(aegis_security_rate_limit_rejected_total{reason="exceeded"}[5m])) >= 10
+        for: 1m
+        labels:
+          severity: warning
+          service: ai-security-gateway
+        annotations:
+          summary: "High rate-limit rejection volume (>= 10 in 5m)"
+          description: "Ten or more requests exceeded per-employee rate limits within 5 minutes."

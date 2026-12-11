@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: ai-security-gateway
+    metrics_path: /actuator/prometheus
+    scrape_interval: 10s
+    static_configs:
+      # Scrapes dedicated internal management port over private Docker network (not exposed on host)
+      - targets: ["backend:8081"]

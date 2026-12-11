@@ -54,31 +54,33 @@ public class GeminiProvider implements LlmProvider {
 
     @Override
     public Mono<LlmResponse> generateResponse(LlmRequest request) {
-        String apiKey = clientSupport.requireApiKey(PROVIDER_NAME, properties.gemini().apiKey());
-        String model = resolveModel(request);
-        double temperature = request.temperature() > 0 ? request.temperature() : properties.temperature();
+        return Mono.defer(() -> {
+            String apiKey = clientSupport.requireApiKey(PROVIDER_NAME, properties.gemini().apiKey());
+            String model = resolveModel(request);
+            double temperature = request.temperature() > 0 ? request.temperature() : properties.temperature();
 
-        Map<String, Object> body = Map.of(
-                "contents", List.of(
-                        Map.of("parts", List.of(Map.of("text", request.sanitizedPrompt())))
-                ),
-                "generationConfig", Map.of("temperature", temperature)
-        );
+            Map<String, Object> body = Map.of(
+                    "contents", List.of(
+                            Map.of("parts", List.of(Map.of("text", request.sanitizedPrompt())))
+                    ),
+                    "generationConfig", Map.of("temperature", temperature)
+            );
 
-        return webClient.post()
-                .uri("/v1beta/models/{model}:generateContent", model)
-                .header(API_KEY_HEADER, apiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(body)
-                .retrieve()
-                .onStatus(
-                        HttpStatusCode::isError,
-                        response -> clientSupport.mapHttpError(PROVIDER_NAME, response)
-                )
-                .bodyToMono(JsonNode.class)
-                .timeout(properties.responseTimeout())
-                .map(json -> parseResponse(json, model, request))
-                .onErrorMap(ex -> clientSupport.mapTransportError(PROVIDER_NAME, ex));
+            return webClient.post()
+                    .uri("/v1beta/models/{model}:generateContent", model)
+                    .header(API_KEY_HEADER, apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(body)
+                    .retrieve()
+                    .onStatus(
+                            HttpStatusCode::isError,
+                            response -> clientSupport.mapHttpError(PROVIDER_NAME, response)
+                    )
+                    .bodyToMono(JsonNode.class)
+                    .timeout(properties.responseTimeout())
+                    .map(json -> parseResponse(json, model, request))
+                    .onErrorMap(ex -> clientSupport.mapTransportError(PROVIDER_NAME, ex));
+        });
     }
 
     private LlmResponse parseResponse(JsonNode root, String model, LlmRequest request) {

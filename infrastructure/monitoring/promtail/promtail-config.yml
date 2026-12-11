@@ -1,0 +1,37 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: docker-gateway-logs
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 10s
+        filters:
+          - name: name
+            values: ["aegis-backend"]
+    relabel_configs:
+      - source_labels: ["__meta_docker_container_name"]
+        regex: "/(.*)"
+        target_label: "container"
+    pipeline_stages:
+      - docker: {}
+      - json:
+          expressions:
+            level: level
+            service: service
+            eventType: eventType
+            correlationId: correlationId
+            traceId: traceId
+            httpStatus: httpStatus
+      # Only bounded fields become stream labels to preserve Loki index performance
+      - labels:
+          level:
+          service:
+          eventType:

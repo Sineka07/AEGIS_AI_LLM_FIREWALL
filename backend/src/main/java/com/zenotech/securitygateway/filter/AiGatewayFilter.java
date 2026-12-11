@@ -17,6 +17,7 @@ import com.zenotech.securitygateway.security.JwtIdentityExtractor;
 import com.zenotech.securitygateway.service.AiResponseCacheService;
 import com.zenotech.securitygateway.service.AuditService;
 import com.zenotech.securitygateway.service.LlmService;
+import com.zenotech.securitygateway.service.ObservabilityService;
 import com.zenotech.securitygateway.service.PromptInjectionService;
 import com.zenotech.securitygateway.service.SecretScannerService;
 import jakarta.validation.ConstraintViolation;
@@ -34,6 +35,7 @@ import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.core.io.buffer.DataBufferLimitException;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -62,6 +64,7 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
     private final AiResponseCacheService responseCacheService;
     private final LlmService llmService;
     private final AuditService auditService;
+    private final ObservabilityService observabilityService;
     private final JwtIdentityExtractor identityExtractor;
     private final GatewayErrorResponseWriter errorResponseWriter;
     private final LlmExceptionHandler llmExceptionHandler;
@@ -70,6 +73,7 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
     private final Validator validator;
     private final String defaultModelConfig;
     private final String systemPromptVersion;
+    private final int maxRequestBytes;
 
     public AiGatewayFilter(
             SecretScannerService secretScannerService,
@@ -77,19 +81,22 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
             AiResponseCacheService responseCacheService,
             LlmService llmService,
             AuditService auditService,
+            ObservabilityService observabilityService,
             JwtIdentityExtractor identityExtractor,
             GatewayErrorResponseWriter errorResponseWriter,
             LlmExceptionHandler llmExceptionHandler,
             ObjectMapper objectMapper,
             Validator validator,
             @Value("${gateway.ai.default-model-config:temperature=0.2}") String defaultModelConfig,
-            @Value("${gateway.ai.system-prompt-version:v1}") String systemPromptVersion
+            @Value("${gateway.ai.system-prompt-version:v1}") String systemPromptVersion,
+            @Value("${gateway.ai.max-request-bytes:65536}") int maxRequestBytes
     ) {
         this.secretScannerService = secretScannerService;
         this.promptInjectionService = promptInjectionService;
         this.responseCacheService = responseCacheService;
         this.llmService = llmService;
         this.auditService = auditService;
+        this.observabilityService = observabilityService;
         this.identityExtractor = identityExtractor;
         this.errorResponseWriter = errorResponseWriter;
         this.llmExceptionHandler = llmExceptionHandler;
@@ -99,6 +106,7 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
         this.validator = validator;
         this.defaultModelConfig = defaultModelConfig;
         this.systemPromptVersion = systemPromptVersion;
+        this.maxRequestBytes = maxRequestBytes;
     }
 
     @Override
@@ -116,29 +124,62 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
 
         String requestId = identityExtractor.resolveRequestId(request);
         return identityExtractor.extractFromExchange(exchange)
-                .flatMap(identity -> DataBufferUtils.join(request.getBody())
-                        .switchIfEmpty(Mono.error(new InvalidAiRequestException("Request body is required.")))
-                        .flatMap(dataBuffer -> {
-                            byte[] rawBytes = readAndRelease(dataBuffer);
-                            if (rawBytes.length == 0) {
-                                return Mono.error(new InvalidAiRequestException("Request body must not be empty."));
-                            }
-                            return parseAndValidate(rawBytes)
-                                    .flatMap(aiRequest -> processApprovedPipeline(exchange, identity, requestId, aiRequest));
-                        })
-                        .onErrorResume(
-                                InvalidAiRequestException.class,
-                                ex -> auditService.recordRequestRejected(requestId, identity.employeeId(), identity.tenantId())
-                                        .then(writeBadRequest(exchange, ex.getMessage()))
-                        )
-                        .onErrorResume(
-                                LlmProviderException.class,
-                                ex -> auditService.recordUpstreamFailure(requestId, identity.employeeId(), identity.tenantId())
-                                        .then(writeLlmError(exchange, ex))
-                        ))
+                .flatMap(identity -> {
+                    MediaType contentType = request.getHeaders().getContentType();
+                    if (contentType == null || !MediaType.APPLICATION_JSON.isCompatibleWith(contentType)) {
+                        exchange.getAttributes().put(ObservabilityWebFilter.ATTR_ERROR_REASON, "unsupported_media_type");
+                        return auditService.recordRequestRejected(requestId, identity.employeeId(), identity.tenantId())
+                                .then(writeUnsupportedMediaType(exchange));
+                    }
+
+                    long contentLength = request.getHeaders().getContentLength();
+                    if (contentLength > maxRequestBytes) {
+                        exchange.getAttributes().put(ObservabilityWebFilter.ATTR_ERROR_REASON, "payload_too_large");
+                        return auditService.recordRequestRejected(requestId, identity.employeeId(), identity.tenantId())
+                                .then(writePayloadTooLarge(exchange));
+                    }
+
+                    return DataBufferUtils.join(request.getBody(), maxRequestBytes)
+                            .switchIfEmpty(Mono.error(new InvalidAiRequestException("Request body is required.")))
+                            .flatMap(dataBuffer -> {
+                                byte[] rawBytes = readAndRelease(dataBuffer);
+                                if (rawBytes.length == 0) {
+                                    return Mono.error(new InvalidAiRequestException("Request body must not be empty."));
+                                }
+                                return parseAndValidate(rawBytes)
+                                        .flatMap(aiRequest -> processApprovedPipeline(exchange, identity, requestId, aiRequest));
+                            })
+                            .onErrorResume(
+                                    DataBufferLimitException.class,
+                                    ex -> {
+                                        exchange.getAttributes().put(ObservabilityWebFilter.ATTR_ERROR_REASON, "payload_too_large");
+                                        return auditService.recordRequestRejected(requestId, identity.employeeId(), identity.tenantId())
+                                                .then(writePayloadTooLarge(exchange));
+                                    }
+                            )
+                            .onErrorResume(
+                                    InvalidAiRequestException.class,
+                                    ex -> {
+                                        exchange.getAttributes().put(ObservabilityWebFilter.ATTR_ERROR_REASON, "bad_request");
+                                        return auditService.recordRequestRejected(requestId, identity.employeeId(), identity.tenantId())
+                                                .then(writeBadRequest(exchange, ex.getMessage()));
+                                    }
+                            )
+                            .onErrorResume(
+                                    LlmProviderException.class,
+                                    ex -> {
+                                        exchange.getAttributes().put(ObservabilityWebFilter.ATTR_ERROR_REASON, "upstream_error");
+                                        return auditService.recordUpstreamFailure(requestId, identity.employeeId(), identity.tenantId())
+                                                .then(writeLlmError(exchange, ex));
+                                    }
+                            );
+                })
                 .onErrorResume(
                         AuditPersistenceException.class,
-                        ex -> writeAuditUnavailable(exchange)
+                        ex -> {
+                            exchange.getAttributes().put(ObservabilityWebFilter.ATTR_ERROR_REASON, "audit_unavailable");
+                            return writeAuditUnavailable(exchange);
+                        }
                 );
     }
 
@@ -191,8 +232,13 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
         // 9. Safe Audit Logging & Token Usage Persistence
         // 10. Return AI Response
         return auditService.recordRequestReceived(requestId, identity.employeeId(), identity.tenantId())
-                .then(secretScannerService.scanPromptReactive(aiRequest.prompt()))
+                .then(observabilityService.observeMono(
+                        "gateway.pii_scan",
+                        Map.of(),
+                        secretScannerService.scanPromptReactive(aiRequest.prompt())
+                ))
                 .flatMap(scanResult -> {
+                    observabilityService.recordSecretsDetected(scanResult);
                     if (scanResult.hasDetections()) {
                         log.debug(
                                 "Sanitized AI prompt: requestId={}, redactedCount={}, categories={}",
@@ -202,9 +248,16 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
                         );
                     }
                     return auditService.recordSecretDetected(requestId, identity.employeeId(), identity.tenantId(), scanResult)
-                            .then(promptInjectionService.inspectPromptReactive(scanResult.sanitizedPrompt(), requestId))
+                            .then(observabilityService.observeMono(
+                                    "gateway.prompt_injection",
+                                    Map.of(),
+                                    promptInjectionService.inspectPromptReactive(scanResult.sanitizedPrompt(), requestId)
+                            ))
                             .flatMap(injectionResult -> {
                                 if (injectionResult.blocked()) {
+                                    observabilityService.recordPromptInjectionBlocked(injectionResult.primaryCategory());
+                                    exchange.getAttributes().put(ObservabilityWebFilter.ATTR_ERROR_REASON, "prompt_injection");
+                                    exchange.getAttributes().put(ObservabilityWebFilter.ATTR_OUTCOME, "blocked");
                                     return auditService.recordPromptInjectionBlocked(
                                                     requestId,
                                                     identity.employeeId(),
@@ -246,7 +299,7 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
                         .defaultIfEmpty(Optional.empty())
                         .flatMap(cachedJson -> {
                             if (cachedJson.isPresent()) {
-                                return handleCacheHit(exchange, identity, requestId, cachedJson.get());
+                                return handleCacheHit(exchange, identity, requestId, cacheInput.provider(), cachedJson.get());
                             }
                             return callLlmAndCache(exchange, identity, requestId, scanResult, cacheInput);
                         }));
@@ -256,9 +309,11 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
             ServerWebExchange exchange,
             JwtIdentityExtractor.AuthenticatedIdentity identity,
             String requestId,
+            String provider,
             String cachedJson
     ) {
         String responsePayload = normalizeCachedPayload(cachedJson, requestId);
+        observabilityService.recordAiRequestSuccess(provider, true);
         return auditService.recordRequestSanitized(requestId, identity.employeeId(), identity.tenantId())
                 .then(writeJsonResponse(exchange, responsePayload, "HIT"));
     }
@@ -282,6 +337,7 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
         return llmService.generateResponse(llmRequest)
                 .flatMap(llmResponse -> {
                     String serializedResponse = serializeLlmResponse(llmResponse);
+                    observabilityService.recordAiRequestSuccess(llmResponse.provider(), false);
                     return auditService.recordRequestSanitized(requestId, identity.employeeId(), identity.tenantId())
                             .then(auditService.recordTokenUsage(llmResponse.tokenUsage()))
                             .then(responseCacheService.cacheResponse(cacheInput, serializedResponse, false, false))
@@ -326,6 +382,24 @@ public class AiGatewayFilter implements GlobalFilter, Ordered {
         errorBody.put("message", message);
         errorBody.put("path", AI_CHAT_PATH);
         return errorResponseWriter.writeJsonError(exchange, HttpStatus.BAD_REQUEST, errorBody);
+    }
+
+    private Mono<Void> writeUnsupportedMediaType(ServerWebExchange exchange) {
+        Map<String, Object> errorBody = new LinkedHashMap<>();
+        errorBody.put("status", HttpStatus.UNSUPPORTED_MEDIA_TYPE.value());
+        errorBody.put("error", HttpStatus.UNSUPPORTED_MEDIA_TYPE.getReasonPhrase());
+        errorBody.put("message", "Content-Type must be application/json.");
+        errorBody.put("path", AI_CHAT_PATH);
+        return errorResponseWriter.writeJsonError(exchange, HttpStatus.UNSUPPORTED_MEDIA_TYPE, errorBody);
+    }
+
+    private Mono<Void> writePayloadTooLarge(ServerWebExchange exchange) {
+        Map<String, Object> errorBody = new LinkedHashMap<>();
+        errorBody.put("status", HttpStatus.PAYLOAD_TOO_LARGE.value());
+        errorBody.put("error", HttpStatus.PAYLOAD_TOO_LARGE.getReasonPhrase());
+        errorBody.put("message", "Request body exceeds maximum allowed size.");
+        errorBody.put("path", AI_CHAT_PATH);
+        return errorResponseWriter.writeJsonError(exchange, HttpStatus.PAYLOAD_TOO_LARGE, errorBody);
     }
 
     private Mono<Void> writeForbidden(ServerWebExchange exchange, InjectionDetectionResult result) {

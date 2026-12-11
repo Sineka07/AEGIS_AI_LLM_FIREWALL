@@ -1,5 +1,6 @@
 package com.zenotech.securitygateway.security;
 
+import com.zenotech.securitygateway.service.ObservabilityService;
 import java.nio.charset.StandardCharsets;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -56,6 +57,7 @@ public class SecurityConfig {
                 .securityContextRepository(NoOpServerSecurityContextRepository.getInstance())
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers("/api/v1/health").permitAll()
+                        .pathMatchers("/actuator/**").hasRole(EmployeeRole.ADMIN.name())
                         .pathMatchers("/api/v1/admin/**").hasRole(EmployeeRole.ADMIN.name())
                         .pathMatchers("/api/v1/**").authenticated()
                         .anyExchange().authenticated()
@@ -110,8 +112,10 @@ public class SecurityConfig {
      * @return reactive JWT authentication converter
      */
     @Bean
-    public Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
-        return new EmployeeJwtAuthenticationConverter();
+    public Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter(
+            ObservabilityService observabilityService
+    ) {
+        return new EmployeeJwtAuthenticationConverter(observabilityService);
     }
 
     private static OAuth2TokenValidator<Jwt> requiredExpirationValidator() {

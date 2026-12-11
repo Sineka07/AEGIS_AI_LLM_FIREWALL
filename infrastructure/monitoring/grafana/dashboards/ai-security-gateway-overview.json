@@ -1,0 +1,140 @@
+{
+  "id": null,
+  "uid": "aegis-security-gateway-overview",
+  "title": "AI Security Gateway — Observability & Security Overview",
+  "tags": ["aegis", "security-gateway", "spring-boot"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Gateway Target Health",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        { "expr": "up{job=\"ai-security-gateway\"}", "legendFormat": "Gateway Scrape" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "1": { "text": "UP", "color": "green" }, "0": { "text": "DOWN", "color": "red" } } }
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Redis & PostgreSQL Health",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        { "expr": "aegis_dependency_up{dependency=\"redis\"}", "legendFormat": "Redis" },
+        { "expr": "aegis_dependency_up{dependency=\"postgres\"}", "legendFormat": "PostgreSQL" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "1": { "text": "UP", "color": "green" }, "0": { "text": "DOWN", "color": "red" } } }
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Secret Detection Requests (15m)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        { "expr": "sum(increase(aegis_security_secrets_detected_requests_total[15m]))", "legendFormat": "Requests with Secrets" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "HTTP 4xx/5xx Errors (15m)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        { "expr": "sum(increase(aegis_http_errors_total{status_family=\"5xx\"}[15m]))", "legendFormat": "5xx" },
+        { "expr": "sum(increase(aegis_http_errors_total{status_family=\"4xx\"}[15m]))", "legendFormat": "4xx" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "AI Request Volume (req/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "sum(rate(aegis_ai_requests_total[1m]))", "legendFormat": "Total Requests" },
+        { "expr": "sum by (cache_status) (rate(aegis_ai_requests_success_total[1m]))", "legendFormat": "Success ({{cache_status}})" }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "AI Request Latency (p50 / p95 / p99)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum(rate(aegis_ai_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p50" },
+        { "expr": "histogram_quantile(0.95, sum(rate(aegis_ai_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p95" },
+        { "expr": "histogram_quantile(0.99, sum(rate(aegis_ai_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p99" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "s" }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Blocked Prompt Injection Trends",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "sum by (category) (increase(aegis_security_prompt_injection_blocked_total[5m]))", "legendFormat": "{{category}}" }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Secret Detection Counts by Type",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "sum by (secret_type) (increase(aegis_security_secrets_detected_items_total[5m]))", "legendFormat": "{{secret_type}}" }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Rate-Limit Rejections & Cache Events",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "sum by (reason) (rate(aegis_security_rate_limit_rejected_total[5m]))", "legendFormat": "Rate Limit ({{reason}})" },
+        { "expr": "sum by (result) (rate(aegis_ai_cache_events_total[5m]))", "legendFormat": "Cache ({{result}})" }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "LLM Provider p95 Latency & Failures",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, provider) (rate(aegis_llm_provider_duration_seconds_bucket[5m])))", "legendFormat": "{{provider}} p95 latency (s)" },
+        { "expr": "sum by (provider, error_type) (increase(aegis_llm_provider_failures_total[5m]))", "legendFormat": "{{provider}} failure ({{error_type}})" }
+      ]
+    }
+  ]
+}

@@ -26,14 +26,42 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
+  reactor:
+    context-propagation: auto
+
 server:
   port: 8080
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:logstash}
+    json:
+      add:
+        service: ai-security-gateway
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+    propagation:
+      type: w3c
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+      export:
+        enabled: ${OTEL_TRACING_ENABLED:false}
   health:
     redis:
       enabled: true
@@ -50,6 +78,7 @@ gateway:
     default-model: ${AI_DEFAULT_MODEL:default}
     default-model-config: ${AI_DEFAULT_MODEL_CONFIG:temperature=0.2}
     system-prompt-version: ${AI_SYSTEM_PROMPT_VERSION:v1}
+    max-request-bytes: ${AI_MAX_REQUEST_BYTES:65536}
   rate-limit:
     max-requests: ${RATE_LIMIT_MAX_REQUESTS:10}
     window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}

@@ -1,0 +1,209 @@
+name: Docker Build & Trivy Scan
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
+    branches:
+      - main
+      - develop
+      - dev
+      - "feature/**"
+      - "bugfix/**"
+      - "hotfix/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-backend:
+    name: Build & Scan Backend Docker Image
+    if: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Set image tag from commit SHA
+        id: meta
+        run: |
+          COMMIT_SHA="${{ github.event.workflow_run.head_sha || github.sha }}"
+          echo "sha_tag=sha-${COMMIT_SHA}" >> "${GITHUB_OUTPUT}"
+          echo "image_ref=ai-security-gateway-backend:sha-${COMMIT_SHA}" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image (no push)
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: false
+          load: true
+          tags: ${{ steps.meta.outputs.image_ref }}
+
+      - name: Scan backend image with Trivy (all severities JSON report)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.meta.outputs.image_ref }}
+          format: json
+          output: trivy-backend-report.json
+          severity: CRITICAL,HIGH,MEDIUM,LOW
+          ignore-unfixed: false
+          exit-code: "0"
+
+      - name: Summarize Trivy backend scan counts
+        if: always()
+        shell: python3 {0}
+        run: |
+          import json
+          import os
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
+          if os.path.exists("trivy-backend-report.json"):
+              with open("trivy-backend-report.json", encoding="utf-8") as fh:
+                  data = json.load(fh)
+              for result in data.get("Results", []):
+                  for vuln in result.get("Vulnerabilities", []) or []:
+                      sev = vuln.get("Severity", "").upper()
+                      if sev in counts:
+                          counts[sev] += 1
+
+          lines = [
+              "### Backend Docker Image & Trivy Vulnerability Scan (Not Pushed)",
+              f"- Tag: `${{ steps.meta.outputs.image_ref }}`",
+              f"- Digest: `${{ steps.build.outputs.digest }}`",
+              "",
+              "| Severity | Vulnerabilities |",
+              "| :--- | ---: |",
+              f"| CRITICAL | {counts['CRITICAL']} |",
+              f"| HIGH | {counts['HIGH']} |",
+              f"| MEDIUM | {counts['MEDIUM']} |",
+              f"| LOW | {counts['LOW']} |",
+          ]
+          output = "\n".join(lines) + "\n"
+          print(output)
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(output)
+
+      - name: Upload Trivy backend JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-backend-report
+          path: trivy-backend-report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Enforce Trivy table output and fail on CRITICAL or HIGH vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.meta.outputs.image_ref }}
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: false
+          exit-code: "1"
+
+  build-frontend:
+    name: Build & Scan Frontend Docker Image
+    if: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Set image tag from commit SHA
+        id: meta
+        run: |
+          COMMIT_SHA="${{ github.event.workflow_run.head_sha || github.sha }}"
+          echo "sha_tag=sha-${COMMIT_SHA}" >> "${GITHUB_OUTPUT}"
+          echo "image_ref=ai-security-gateway-frontend:sha-${COMMIT_SHA}" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build frontend image (no push)
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: false
+          load: true
+          tags: ${{ steps.meta.outputs.image_ref }}
+
+      - name: Scan frontend image with Trivy (all severities JSON report)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.meta.outputs.image_ref }}
+          format: json
+          output: trivy-frontend-report.json
+          severity: CRITICAL,HIGH,MEDIUM,LOW
+          ignore-unfixed: false
+          exit-code: "0"
+
+      - name: Summarize Trivy frontend scan counts
+        if: always()
+        shell: python3 {0}
+        run: |
+          import json
+          import os
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
+          if os.path.exists("trivy-frontend-report.json"):
+              with open("trivy-frontend-report.json", encoding="utf-8") as fh:
+                  data = json.load(fh)
+              for result in data.get("Results", []):
+                  for vuln in result.get("Vulnerabilities", []) or []:
+                      sev = vuln.get("Severity", "").upper()
+                      if sev in counts:
+                          counts[sev] += 1
+
+          lines = [
+              "### Frontend Docker Image & Trivy Vulnerability Scan (Not Pushed)",
+              f"- Tag: `${{ steps.meta.outputs.image_ref }}`",
+              f"- Digest: `${{ steps.build.outputs.digest }}`",
+              "",
+              "| Severity | Vulnerabilities |",
+              "| :--- | ---: |",
+              f"| CRITICAL | {counts['CRITICAL']} |",
+              f"| HIGH | {counts['HIGH']} |",
+              f"| MEDIUM | {counts['MEDIUM']} |",
+              f"| LOW | {counts['LOW']} |",
+          ]
+          output = "\n".join(lines) + "\n"
+          print(output)
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(output)
+
+      - name: Upload Trivy frontend JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-frontend-report
+          path: trivy-frontend-report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Enforce Trivy table output and fail on CRITICAL or HIGH vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.meta.outputs.image_ref }}
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: false
+          exit-code: "1"

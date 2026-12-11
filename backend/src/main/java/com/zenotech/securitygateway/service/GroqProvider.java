@@ -54,30 +54,32 @@ public class GroqProvider implements LlmProvider {
 
     @Override
     public Mono<LlmResponse> generateResponse(LlmRequest request) {
-        String apiKey = clientSupport.requireApiKey(PROVIDER_NAME, properties.groq().apiKey());
-        String model = resolveModel(request);
-        double temperature = request.temperature() > 0 ? request.temperature() : properties.temperature();
+        return Mono.defer(() -> {
+            String apiKey = clientSupport.requireApiKey(PROVIDER_NAME, properties.groq().apiKey());
+            String model = resolveModel(request);
+            double temperature = request.temperature() > 0 ? request.temperature() : properties.temperature();
 
-        Map<String, Object> body = Map.of(
-                "model", model,
-                "messages", List.of(Map.of("role", "user", "content", request.sanitizedPrompt())),
-                "temperature", temperature
-        );
+            Map<String, Object> body = Map.of(
+                    "model", model,
+                    "messages", List.of(Map.of("role", "user", "content", request.sanitizedPrompt())),
+                    "temperature", temperature
+            );
 
-        return webClient.post()
-                .uri("/openai/v1/chat/completions")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(body)
-                .retrieve()
-                .onStatus(
-                        HttpStatusCode::isError,
-                        response -> clientSupport.mapHttpError(PROVIDER_NAME, response)
-                )
-                .bodyToMono(JsonNode.class)
-                .timeout(properties.responseTimeout())
-                .map(json -> parseResponse(json, model, request))
-                .onErrorMap(ex -> clientSupport.mapTransportError(PROVIDER_NAME, ex));
+            return webClient.post()
+                    .uri("/openai/v1/chat/completions")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(body)
+                    .retrieve()
+                    .onStatus(
+                            HttpStatusCode::isError,
+                            response -> clientSupport.mapHttpError(PROVIDER_NAME, response)
+                    )
+                    .bodyToMono(JsonNode.class)
+                    .timeout(properties.responseTimeout())
+                    .map(json -> parseResponse(json, model, request))
+                    .onErrorMap(ex -> clientSupport.mapTransportError(PROVIDER_NAME, ex));
+        });
     }
 
     private LlmResponse parseResponse(JsonNode root, String model, LlmRequest request) {

@@ -1,0 +1,29 @@
+# Copy to `terraform.tfvars` and customize for your environment.
+# Never commit `terraform.tfvars` or any real secrets/credentials.
+
+aws_region          = "ap-south-1"
+project_name        = "aegis-ai-security-gateway"
+environment         = "dev"
+vpc_cidr            = "10.20.0.0/16"
+public_subnet_cidr  = "10.20.1.0/24"
+availability_zone   = ""
+ec2_instance_type   = "t3.medium"
+root_volume_size_gb = 30
+
+# Prefer SSM Session Manager (enable_ssh = false).
+# If enabling SSH, replace with your exact administrator IPv4 /32 CIDR (never 0.0.0.0/0).
+enable_ssh     = false
+admin_ssh_cidr = "203.0.113.10/32"
+ssh_key_name   = ""
+
+# Avoid unnecessary public IP exposure unless direct internet access without ALB/NAT is required.
+associate_public_ip = false
+
+# Configure allowed HTTP/HTTPS source CIDRs (for example, your ALB or office CIDR).
+allowed_http_cidrs  = []
+allowed_https_cidrs = []
+
+# Optional overrides (defaults: "aegis/<environment>/gateway" and "/aegis/<environment>/gateway")
+secrets_manager_secret_name   = ""
+cloudwatch_log_group_name     = ""
+cloudwatch_log_retention_days = 30

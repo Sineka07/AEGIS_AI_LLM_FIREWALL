@@ -19,9 +19,11 @@ import com.zenotech.securitygateway.repository.SecurityEventRepository;
 import com.zenotech.securitygateway.repository.TokenUsageRepository;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -48,6 +50,7 @@ public class AuditService {
     private final EmployeeUsageRepository employeeUsageRepository;
     private final TokenUsageRepository tokenUsageRepository;
     private final Clock clock;
+    private final ObservabilityService observabilityService;
 
     public AuditService(
             AuditLogRepository auditLogRepository,
@@ -56,11 +59,31 @@ public class AuditService {
             TokenUsageRepository tokenUsageRepository,
             Clock clock
     ) {
+        this(
+                auditLogRepository,
+                securityEventRepository,
+                employeeUsageRepository,
+                tokenUsageRepository,
+                clock,
+                ObservabilityService.noop()
+        );
+    }
+
+    @Autowired
+    public AuditService(
+            AuditLogRepository auditLogRepository,
+            SecurityEventRepository securityEventRepository,
+            EmployeeUsageRepository employeeUsageRepository,
+            TokenUsageRepository tokenUsageRepository,
+            Clock clock,
+            ObservabilityService observabilityService
+    ) {
         this.auditLogRepository = auditLogRepository;
         this.securityEventRepository = securityEventRepository;
         this.employeeUsageRepository = employeeUsageRepository;
         this.tokenUsageRepository = tokenUsageRepository;
         this.clock = clock;
+        this.observabilityService = observabilityService;
     }
 
     /**
@@ -240,7 +263,12 @@ public class AuditService {
                 eventStatus.name(),
                 timestamp
         );
-        return auditLogRepository.save(entry);
+        return observabilityService.observeMono(
+                "audit.persistence",
+                Map.of("event_type", eventType.name(), "status", eventStatus.name()),
+                auditLogRepository.save(entry)
+                        .doOnSuccess(ignored -> observabilityService.updatePostgresConnectivity(true))
+        );
     }
 
     private Mono<SecurityEvent> saveSecurityEvent(
@@ -307,8 +335,10 @@ public class AuditService {
             Throwable ex
     ) {
         if (ex instanceof AuditPersistenceException) {
+            observabilityService.updatePostgresConnectivity(false);
             return ex;
         }
+        observabilityService.updatePostgresConnectivity(false);
         // Safe structured fallback audit log: never discard security events silently, never log prompts/secrets.
         log.error(
                 "CRITICAL AUDIT PERSISTENCE FAILURE: eventType={}, requestId={}, tenantId={}, employeeId={}, reason={}",

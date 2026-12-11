@@ -4,6 +4,7 @@ import com.zenotech.securitygateway.dto.RateLimitResult;
 import com.zenotech.securitygateway.exception.AuditPersistenceException;
 import com.zenotech.securitygateway.security.JwtIdentityExtractor;
 import com.zenotech.securitygateway.service.AuditService;
+import com.zenotech.securitygateway.service.ObservabilityService;
 import com.zenotech.securitygateway.service.RateLimitService;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -39,17 +40,20 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
     private final RateLimitService rateLimitService;
     private final AuditService auditService;
     private final GatewayErrorResponseWriter errorResponseWriter;
+    private final ObservabilityService observabilityService;
 
     public RateLimitFilter(
             JwtIdentityExtractor identityExtractor,
             RateLimitService rateLimitService,
             AuditService auditService,
-            GatewayErrorResponseWriter errorResponseWriter
+            GatewayErrorResponseWriter errorResponseWriter,
+            ObservabilityService observabilityService
     ) {
         this.identityExtractor = identityExtractor;
         this.rateLimitService = rateLimitService;
         this.auditService = auditService;
         this.errorResponseWriter = errorResponseWriter;
+        this.observabilityService = observabilityService;
     }
 
     @Override
@@ -73,13 +77,26 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
                     }
                     JwtIdentityExtractor.AuthenticatedIdentity identity = optionalIdentity.get();
                     String requestId = identityExtractor.resolveRequestId(exchange.getRequest());
-                    return rateLimitService.checkRateLimit(identity.tenantId(), identity.employeeId())
-                            .map(Optional::of)
+                    Mono<Optional<RateLimitResult>> checkMono = rateLimitService
+                            .checkRateLimit(identity.tenantId(), identity.employeeId())
+                            .map(result -> {
+                                observabilityService.updateRedisConnectivity(true);
+                                return Optional.of(result);
+                            })
                             .onErrorResume(ex -> {
+                                observabilityService.updateRedisConnectivity(false);
+                                observabilityService.recordRateLimitRejected("redis_unavailable");
+                                exchange.getAttributes().put(ObservabilityWebFilter.ATTR_ERROR_REASON, "redis_unavailable");
                                 log.error("Rate limiting failed closed because Redis is unavailable: reason={}",
                                         ex.getClass().getSimpleName());
                                 return Mono.just(Optional.empty());
-                            })
+                            });
+
+                    return observabilityService.observeMono(
+                                    "gateway.rate_limit",
+                                    Map.of("endpoint", "ai_chat"),
+                                    checkMono
+                            )
                             .flatMap(optionalResult -> {
                                 if (optionalResult.isEmpty()) {
                                     return failClosedOnRedisUnavailable(exchange, path);
@@ -102,6 +119,8 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
         responseHeaders.set(HEADER_RESET, String.valueOf(result.resetEpochSeconds()));
 
         if (!result.allowed()) {
+            observabilityService.recordRateLimitRejected("exceeded");
+            exchange.getAttributes().put(ObservabilityWebFilter.ATTR_ERROR_REASON, "rate_limited");
             return auditService.recordRateLimitExceeded(requestId, identity.employeeId(), identity.tenantId())
                     .then(Mono.defer(() -> {
                         responseHeaders.set(HttpHeaders.RETRY_AFTER, String.valueOf(result.retryAfterSeconds()));

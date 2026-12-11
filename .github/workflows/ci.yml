@@ -1,0 +1,265 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+      - develop
+      - dev
+      - "feature/**"
+      - "bugfix/**"
+      - "hotfix/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend CI & Security Tests (Java 21 / Maven)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 with Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run Maven unit and security tests
+        run: mvn -B -f backend/pom.xml test
+
+      - name: Publish Maven test results to workflow summary
+        if: always()
+        shell: python3 {0}
+        run: |
+          import glob
+          import os
+          import xml.etree.ElementTree as ET
+
+          reports = sorted(glob.glob("backend/target/surefire-reports/TEST-*.xml"))
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          lines = [
+              "## Backend Security & Integration Test Results",
+              "",
+              "| Test Suite | Tests | Passed | Failures | Errors | Skipped | Time (s) |",
+              "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+          ]
+          totals = [0, 0, 0, 0, 0]
+          total_time = 0.0
+
+          for report in reports:
+              root = ET.parse(report).getroot()
+              name = root.attrib.get("name", os.path.basename(report))
+              tests = int(root.attrib.get("tests", 0))
+              failures = int(root.attrib.get("failures", 0))
+              errors = int(root.attrib.get("errors", 0))
+              skipped = int(root.attrib.get("skipped", 0))
+              passed = tests - failures - errors - skipped
+              elapsed = float(root.attrib.get("time", 0.0))
+              totals[0] += tests
+              totals[1] += passed
+              totals[2] += failures
+              totals[3] += errors
+              totals[4] += skipped
+              total_time += elapsed
+              lines.append(
+                  f"| `{name}` | {tests} | {passed} | {failures} | {errors} | {skipped} | {elapsed:.2f} |"
+              )
+
+          if not reports:
+              lines.append("| _No Surefire XML reports found_ | 0 | 0 | 0 | 0 | 0 | 0.00 |")
+          else:
+              lines.append(
+                  f"| **Total** | **{totals[0]}** | **{totals[1]}** | **{totals[2]}** | **{totals[3]}** | **{totals[4]}** | **{total_time:.2f}** |"
+              )
+
+          output = "\n".join(lines) + "\n"
+          print(output)
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(output)
+
+      - name: Upload Surefire test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-surefire-reports
+          path: backend/target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Run Maven package
+        run: mvn -B -f backend/pom.xml package
+
+  dependency-scan:
+    name: Backend Dependency Vulnerability Scan (OWASP)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 with Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Cache OWASP NVD database
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/owasp/dependency-check-data
+          key: owasp-nvd-v1-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            owasp-nvd-v1-
+
+      - name: Run OWASP Dependency-Check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          if [ -n "${NVD_API_KEY}" ]; then
+            mvn -B -f backend/pom.xml org.owasp:dependency-check-maven:check -DnvdApiKey="${NVD_API_KEY}"
+          else
+            mvn -B -f backend/pom.xml org.owasp:dependency-check-maven:check
+          fi
+
+      - name: Summarize OWASP Dependency-Check findings
+        if: always()
+        shell: python3 {0}
+        run: |
+          import json
+          import os
+
+          report_path = "backend/target/dependency-check-report/dependency-check-report.json"
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
+          total_vulns = 0
+
+          if os.path.exists(report_path):
+              with open(report_path, encoding="utf-8") as fh:
+                  data = json.load(fh)
+              for dep in data.get("dependencies", []):
+                  for vuln in dep.get("vulnerabilities", []):
+                      sev = vuln.get("severity", "MEDIUM").upper()
+                      counts[sev] = counts.get(sev, 0) + 1
+                      total_vulns += 1
+
+          lines = [
+              "## Backend OWASP Dependency-Check Summary",
+              "",
+              "| Severity | Count |",
+              "| :--- | ---: |",
+              f"| Critical | {counts.get('CRITICAL', 0)} |",
+              f"| High | {counts.get('HIGH', 0)} |",
+              f"| Medium | {counts.get('MEDIUM', 0)} |",
+              f"| Low | {counts.get('LOW', 0)} |",
+              f"| **Total** | **{total_vulns}** |",
+          ]
+          output = "\n".join(lines) + "\n"
+          print(output)
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(output)
+
+      - name: Upload OWASP Dependency-Check reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-dependency-check-report
+          path: backend/target/dependency-check-report/
+          if-no-files-found: warn
+          retention-days: 14
+
+  frontend:
+    name: Frontend CI & Dependency Audit (Node 22 / Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22 with npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies using lockfile
+        run: npm ci
+
+      - name: Run npm dependency vulnerability audit (report all severities)
+        id: npm_audit
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit-report.json
+          AUDIT_EXIT=$?
+          set -e
+
+          python3 - <<'PY'
+          import json, os
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          counts = {"critical": 0, "high": 0, "moderate": 0, "low": 0, "info": 0}
+          with open("npm-audit-report.json", encoding="utf-8") as fh:
+              data = json.load(fh)
+          vulns = data.get("metadata", {}).get("vulnerabilities", {})
+          for key in counts:
+              counts[key] = int(vulns.get(key, 0))
+          lines = [
+              "## Frontend npm audit Summary",
+              "",
+              "| Severity | Count |",
+              "| :--- | ---: |",
+              f"| Critical | {counts['critical']} |",
+              f"| High | {counts['high']} |",
+              f"| Medium (moderate) | {counts['moderate']} |",
+              f"| Low | {counts['low']} |",
+          ]
+          output = "\n".join(lines) + "\n"
+          print(output)
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as out:
+                  out.write(output)
+          PY
+
+          if [ "${AUDIT_EXIT}" -ne 0 ]; then
+            npm audit --audit-level=high
+          fi
+
+      - name: Upload npm audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-npm-audit-report
+          path: frontend/npm-audit-report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Run lint if configured
+        run: npm run lint --if-present
+
+      - name: Run TypeScript checks if configured
+        run: |
+          npm run typecheck --if-present
+          if [ -f tsconfig.json ]; then
+            npx --no-install tsc --noEmit
+          fi
+
+      - name: Run production build
+        run: npm run build
